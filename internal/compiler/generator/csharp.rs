@@ -40,6 +40,7 @@ pub struct Config {
     pub markup_builtins: bool,
 }
 
+pub mod bundle;
 pub mod markup;
 #[cfg(feature = "serde")]
 pub mod unit;

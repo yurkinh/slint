@@ -227,13 +227,9 @@ fn read_input(
     .then(|| input_path.parent());
     #[cfg(not(feature = "typescript"))]
     let project_root = None;
-    let (input, input_files) = spin_on::spin_on(i_slint_compiler::project_file::load_input(
-        &input_path,
-        None,
-        project_root,
-        None,
-        diag,
-    ));
+    let (input, input_files) = i_slint_compiler::poll_ready(
+        i_slint_compiler::project_file::load_input(&input_path, None, project_root, None, diag),
+    );
     let Some(input) = input else { return (None, None, Vec::new()) };
     (
         Some((input.source, input.source_code)),
@@ -475,7 +471,7 @@ fn main() -> std::io::Result<()> {
     #[cfg(feature = "csharp")]
     let main_file = unit_config.is_some().then(|| (source.clone(), source_code.clone()));
     let (doc, diag, loader) =
-        spin_on::spin_on(compile_source(&source, source_code, diag, compiler_config));
+        i_slint_compiler::poll_ready(compile_source(&source, source_code, diag, compiler_config));
 
     let diag = diag.check_and_exit_on_error();
 
@@ -501,8 +497,9 @@ fn main() -> std::io::Result<()> {
     if let Some(unit_file) = &args.csharp_unit {
         let bytes = match (unit_config, main_file) {
             (Some(config), Some((path, source))) => {
-                let (unit_diag, bytes) =
-                    spin_on::spin_on(generator::csharp::unit::compile(&path, source, config));
+                let (unit_diag, bytes) = i_slint_compiler::poll_ready(
+                    generator::csharp::unit::compile(&path, source, config),
+                );
                 if unit_diag.has_errors() {
                     unit_diag.print_styled_if_terminal();
                     std::process::exit(-1);
@@ -527,8 +524,18 @@ fn main() -> std::io::Result<()> {
         }
         // A variable font is stored once per weight, so dedupe here.
         let embedded = doc.embedded_file_resources.borrow();
-        let resources: std::collections::BTreeSet<&std::path::Path> =
+        #[allow(unused_mut)]
+        let mut resources: std::collections::BTreeSet<&std::path::Path> =
             embedded.iter().filter_map(|er| er.path.as_ref()?.as_native_path()).collect();
+        // The unit holds the fonts of every imported document.
+        #[cfg(feature = "csharp")]
+        if args.csharp_unit.is_some() {
+            resources.extend(
+                loader.all_documents().flat_map(|d| {
+                    d.custom_fonts.iter().filter_map(|(font, _)| font.as_native_path())
+                }),
+            );
+        }
         for resource in resources {
             write!(cursor, " {}", resource.display())?;
         }

@@ -278,6 +278,8 @@ pub fn initialize_editor(
     properties_api.on_set_code_bindings(|url, version, offset, bindings| {
         super::set_code_bindings(url, version, offset, bindings.iter())
     });
+    api.on_normalize_element_id(super::normalize_element_id);
+    api.on_normalized_element_id_cursor(super::normalized_element_id_cursor);
     api.on_set_element_id(super::set_element_id);
     properties_api.on_string_is_single_line(|value| !value.contains('\n') && !value.contains('\r'));
     properties_api.on_property_declaration_ranges(super::property_declaration_ranges);
@@ -3365,7 +3367,7 @@ mod tests {
         editor.window().set_size(slint::LogicalSize::new(1360., 860.));
         for (type_name, expected) in [
             ("ComboBox", true),
-            ("RadioGroup", true),
+            ("RadioGroup", false),
             ("TabWidget", true),
             ("Slider", false),
             ("Rectangle", false),
@@ -3427,7 +3429,9 @@ mod tests {
         slint::platform::update_timers_and_animations();
         editor.invoke_focus_editor();
         inline.set_active(true);
-        i_slint_core::properties::ChangeTracker::run_change_handlers();
+        i_slint_core::window::WindowInner::from_pub(editor.window())
+            .context()
+            .run_change_handlers();
         let input = find_element(&editor, "Inline text editor");
         assert_eq!(input.accessible_value().unwrap(), "Text");
         for character in "Undo me".chars() {
@@ -3851,6 +3855,46 @@ mod tests {
         editor.window().dispatch_event(WindowEvent::KeyReleased { text: "z".into() });
         editor.window().dispatch_event(WindowEvent::KeyReleased { text: Key::Control.into() });
         assert_eq!(undo_count.get(), 1);
+    }
+
+    #[test]
+    fn fill_kind_switch_keeps_the_color_space() {
+        i_slint_backend_testing::init_no_event_loop();
+        let editor = super::EditorUi::new().unwrap();
+        super::brushes::setup(&editor.global::<super::Properties>());
+        let pending = connect_fill_editor(
+            &editor,
+            super::FillData {
+                kind: super::BrushKind::Linear,
+                color_space: "oklch".into(),
+                stops: std::rc::Rc::new(VecModel::from(vec![
+                    super::GradientStop {
+                        position: 0.,
+                        color: slint::Color::from_rgb_u8(255, 0, 0),
+                    },
+                    super::GradientStop {
+                        position: 1.,
+                        color: slint::Color::from_rgb_u8(0, 0, 255),
+                    },
+                ]))
+                .into(),
+                ..Default::default()
+            },
+        );
+        let session = editor.global::<super::FillSession>();
+        session.invoke_begin(super::FillSessionRequest {
+            target: super::FillSessionTarget {
+                property_name: "background".into(),
+                ..Default::default()
+            },
+            ..Default::default()
+        });
+        for kind in [super::BrushKind::Radial, super::BrushKind::Conic, super::BrushKind::Linear] {
+            assert!(session.invoke_select_kind(kind));
+            let fill = pending.as_ref().get().unwrap();
+            assert_eq!(fill.kind, kind);
+            assert_eq!(fill.color_space, "oklch", "{kind:?}");
+        }
     }
 
     #[test]

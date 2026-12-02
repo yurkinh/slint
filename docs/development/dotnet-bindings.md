@@ -108,7 +108,7 @@ A field that a struct from the application lacks takes the same default.
 and `--csharp-runtime-path` sets where the code loads the `.slint` file from, relative to the application directory.
 
 Like the Python module, the generated code runs the `.slint` file with the interpreter.
-With `--csharp-unit`, `slint-compiler` also writes the compiled file, with `i_slint_compiler::llr::bundle`:
+With `--csharp-unit`, `slint-compiler` also writes the compiled file, with `i_slint_compiler::generator::csharp::bundle`:
 the unit of `llr::serialize`, the font files that it imports, and its images as `data:` URLs.
 `Slint.targets` embeds it as `slint-unit:` and the runtime path, and the generated code reads it with `GeneratedApi.LoadUnit`.
 That returns null for a unit of another Slint version, or with `SLINT_STYLE` set to another style,
@@ -782,7 +782,7 @@ Done:
       which the unit registers by their paths on the build machine.
     - `slint-dotnet` enables the interpreter's `internal-mcu-interpreter` feature, and the compiler's `serde` feature.
     - A unit fixes the style, from `SlintStyle` or else `fluent`, and `SlintStyle=native` writes no unit.
-    - `llr::bundle` records the Slint version, so a unit of another version compiles instead,
+    - `generator::csharp::bundle` records the Slint version, so a unit of another version compiles instead,
       but two builds of one version can't tell apart a change of the format.
   - Phase 2, done: units on Android, iOS, and in the browser, where `SlintPrecompile` is now on by default too.
     `App.Create()`, or `MainWindow.Create()` of the todo example, in release builds:

@@ -189,7 +189,7 @@ pub unsafe extern "C" fn slint_dotnet_compiler_build_from_path(
 ) -> *mut CompilationResult {
     guard(std::ptr::null_mut(), || {
         let path = unsafe { path.as_str() }?;
-        Ok(into_raw(spin_on::spin_on(compiler.build_from_path(path)).into()))
+        Ok(into_raw(i_slint_compiler::poll_ready(compiler.build_from_path(path)).into()))
     })
 }
 
@@ -202,7 +202,8 @@ pub unsafe extern "C" fn slint_dotnet_compiler_build_from_source(
     guard(std::ptr::null_mut(), || {
         let (source, path) = unsafe { (source.as_str()?, path.as_str()?) };
         Ok(into_raw(
-            spin_on::spin_on(compiler.build_from_source(source.into(), path.into())).into(),
+            i_slint_compiler::poll_ready(compiler.build_from_source(source.into(), path.into()))
+                .into(),
         ))
     })
 }
@@ -222,11 +223,12 @@ pub unsafe extern "C" fn slint_dotnet_compiler_build_unit(
         let mut config = compiler.compiler_configuration(i_slint_core::InternalToken).clone();
         config.style = style.or(config.style);
         config.edition = Some(i_slint_compiler::project_file::SlintEdition::current());
-        let (_, unit) = spin_on::spin_on(i_slint_compiler::generator::csharp::unit::compile(
-            &i_slint_compiler::source_path::SourcePath::new(path),
-            source.into(),
-            config,
-        ));
+        let (_, unit) =
+            i_slint_compiler::poll_ready(i_slint_compiler::generator::csharp::unit::compile(
+                &i_slint_compiler::source_path::SourcePath::new(path),
+                source.into(),
+                config,
+            ));
         Ok(unit.map_or(std::ptr::null_mut(), |bytes| Box::into_raw(Box::new(bytes))))
     })
 }
@@ -257,7 +259,7 @@ pub unsafe extern "C" fn slint_dotnet_compilation_result_from_unit(
 ) -> *mut CompilationResult {
     guard(std::ptr::null_mut(), || {
         let bytes = unsafe { std::slice::from_raw_parts(data, len) };
-        let bundle = i_slint_compiler::llr::bundle::from_bytes(bytes)?;
+        let bundle = i_slint_compiler::generator::csharp::bundle::from_bytes(bytes)?;
         let resources = bundle.resources.into_iter().map(|resource| {
             slint_interpreter::LoadedResource::new(resource, i_slint_core::InternalToken)
         });
