@@ -2,8 +2,34 @@
 # Splitting the .NET Bindings for Upstream
 
 A plan for replacing [#14498](https://github.com/slint-ui/slint/pull/14498) with small pull requests,
-and for moving everything else into the fork `yurkinh/slint`, as of 2026-11-17.
+and for moving everything else into the fork `yurkinh/slint`, as of 2026-11-17, with the status on 2026-12-02.
 The roadmap of the bindings stays in [the plan](dotnet-bindings.md).
+
+## Status on 2026-12-02
+
+| Step | Pull request | Status |
+|---|---|---|
+| 1a, pinch scale | [#15016](https://github.com/slint-ui/slint/pull/15016) | Merged on 2026-11-26, after ogoffart's approval, without the guard he asked for: when both fingers land on one point, `last_scale` is 0 and the next update divides by zero. To do: a follow-up pull request with the guard and a test |
+| 1b, macOS tray | [#15017](https://github.com/slint-ui/slint/pull/15017) | Merged on 2026-11-20 |
+| 1c, unit fonts | [#15018](https://github.com/slint-ui/slint/pull/15018) | Open. The maintainers want another design, 2026-11-27: ogoffart suggests a font variant of `LoadedResource`; tronical suggests compiling with `EmbedAllResources`, so that fonts and images become resources by index that the binding supplies to `from_compilation_unit`, which would also remove the `data:` URLs of the C# units. To do: agree on one with them, then rework #15018. Copilot also found that its test uses `spin_on`, which `master` no longer has |
+| 2, ask first | [#14498](https://github.com/slint-ui/slint/pull/14498) | Asked on 2026-11-17; #14498 closed the same day |
+| 3, the binding | [#15019](https://github.com/slint-ui/slint/pull/15019), from `dotnet/core` | Open, opened as one pull request, not yet reviewed by a person. Copilot left 19 comments, see below. CI failed on 2026-11-27, after a merge of `master`, which replaced `spin_on` with `i_slint_compiler::poll_ready` (#15078): Cargo couldn't load the workspace. b1926bda94 fixed that on 2026-12-02, and the property trackers that #15015 broke, which take a context's change handler queue now; then the 91 library tests and the 993 cases passed. GitHub also reported conflicts with `master` that day, which a merge of `master` resolves |
+| Fork | [yurkinh/slint#2](https://github.com/yurkinh/slint/pull/2), `dotnet-fork` into `dotnet/main` | Open. Then: make `dotnet/main` the default branch, and port `dotnet/core`'s unit format in `generator/csharp/bundle.rs` and its `DotnetInstance` struct |
+
+Copilot's comments on #15019 that still need a change, besides `spin_on`:
+
+- Threads: `claim_if_unclaimed` lets a thread-pool task that calls `invoke_from_event_loop` or `quit_event_loop` first become the Slint thread;
+  `slint_dotnet_value_equals` in `brush.rs` skips the Slint-thread guard;
+  `ComponentInstance.Window`, `Timer.IsRunning`, and `Timer.Interval` read a wrong-thread failure as a result, and leave the native error pending.
+- Lifetimes: `SpecialValues.cs` passes `DangerousGetHandle()` of an image that may be disposed;
+  `SlintException.cs` may leak the value that Rust returns when a callback threw;
+  `EventLoop.Run(Func<Task>)` keeps its continuation after the loop ended early, which can quit a later run.
+- Units: an image file without an extension isn't embedded; `data:` URLs bypass the image cache;
+  imported fonts are missing from the dependency file, so changing one doesn't rebuild the unit.
+  The rework of #15018 may replace the `data:` URLs.
+- Tests: `InteropTests` checks only public P/Invoke declarations; `AsyncTests` can see `"done"` before `"loading"`.
+- Smaller: the todo example keeps adapters subscribed after a toggle; `adb wait-for-device` in the smoke test can wait forever;
+  `from_compilation_unit_with_fonts` belongs to #15018.
 
 ## What the Maintainers Said
 
