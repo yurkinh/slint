@@ -25,7 +25,7 @@ Work on the branch `dotnet/main` of the fork `yurkinh/slint`, and record the res
 - A display: HDMI, or the official 7" touchscreen on the DSI connector.
   A USB keyboard and mouse for the input checks.
 - On the Mac: the .NET 10 SDK, and the repository on `dotnet/main`.
-- For the fork's own native library, and for Native AOT, the arm64 Linux VM in UTM, see [Builds](#builds).
+- For the fork's own native library, and for Native AOT, an arm64 Linux VM with the Pi's Debian release, see [Builds](#builds).
 
 On the Pi, add the user to the groups that own the display and the input devices, and log in again:
 
@@ -56,9 +56,8 @@ The app itself builds on the Mac, since `slint-compiler` runs there and the gene
   SLINT_DOTNET_NATIVE_LIBRARY=$HOME/libslint_dotnet.so ./todo/Todo
   ```
 
-  Compare `ldd --version` in the VM and on the Pi first.
-  Kali is a rolling release, so its glibc can be newer than the Pi's, and then the library fails to load with `GLIBC_2.xx not found`.
-  Build in a Debian chroot of the Pi's release in that case, made with `debootstrap`, or take the library from a run of `publish_nuget_package.yaml`.
+  The VM's glibc must not be newer than the Pi's, or the library fails to load with `GLIBC_2.xx not found`.
+  A VM of the Pi's Debian release avoids that, such as Lima's: `limactl create --name=slint-arm64 template://debian-13`.
 
 - **Native AOT:** it doesn't compile across operating systems, so publish it in the VM, see check 6.
 
@@ -119,14 +118,28 @@ Stop an app with Ctrl+C on the Pi's keyboard, or with `kill` over SSH.
    and catch what differs on arm64, such as the sizes of structs in `InteropTests`.
    `Slint.Tests` is an executable on Microsoft.Testing.Platform, so it runs on the Pi without the SDK:
 
+   The tests find their images and translations relative to `bin/Debug/net10.0/` in the repository,
+   and the generated code holds absolute paths of the checkout.
+   So publish in the VM from a checkout at the path it has on the Pi, and copy that layout over.
+   The code-coverage extension of MSTest fails to load in a self-contained publish,
+   so leave it out with a targets file that holds
+   `<ItemGroup><TestingPlatformBuilderHook Remove="83B7B6C3-DC9C-4F30-8323-A3E1EBA7F65B" /></ItemGroup>` in a `<Project>`.
+   One test loads the native library from the app's directory, so copy it there:
+
    ```sh
-   # On the Mac:
-   dotnet publish api/dotnet/Slint.Tests -c Release -r linux-arm64 --self-contained -o out/tests
-   # On the Pi, with the library from the VM, built with the testing feature:
-   SLINT_DOTNET_NATIVE_LIBRARY=$HOME/libslint_dotnet.so ./tests/Slint.Tests
+   # In the VM, from a checkout at /home/<user>/slint-test/repo, with slint-compiler on PATH:
+   T=api/dotnet/Slint.Tests
+   dotnet publish $T -c Debug -r linux-arm64 --self-contained -o $T/bin/Debug/net10.0 \
+       -p:CustomAfterMicrosoftCommonTargets=$HOME/no-coverage.targets
+   cp target/release/libslint_dotnet.so $T/bin/Debug/net10.0/
+   tar czf tests.tgz --exclude=obj $T examples/memory/icons
+   # On the Pi, after unpacking into ~/slint-test/repo:
+   cd ~/slint-test/repo/api/dotnet/Slint.Tests/bin/Debug/net10.0
+   SLINT_BACKEND=testing ./Slint.Tests
    ```
 
    All pass, except the one for Windows, which skips.
+   Debug matters: `Slint.Markup` warns about a page that compiles again only in a Debug build of the app, and a test checks that warning.
    The `csharp` cases of `tests/cases` stay on CI's runners, since they compile Rust.
 
 6. **Start time and memory.** The SD card and the A53 make this the slowest device yet.

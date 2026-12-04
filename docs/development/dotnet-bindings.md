@@ -1121,7 +1121,9 @@ Next:
         and with the `.slint` files compiled at startup, `SlintPrecompile=false`, 2.15 and 1.7 s.
         The first run after copying took 3.4 s with JIT and 4.5 s with ReadyToRun, whose files are larger.
         Resident memory: 141 MB on Skia and 67 MB on the software renderer, and 19 MB more without a precompiled unit.
-      - Not done yet: Native AOT, which builds on Linux only, the library's tests on arm64, a desktop session, and a kiosk service.
+      - The library's tests on arm64, from 4e00aa578b: 140 pass, and the one for Windows skips, in 19 s.
+        The native library came from a Debian 13 VM in Lima, which has the Pi's glibc 2.41, with the default features and `testing`.
+      - Not done yet: Native AOT, which builds on Linux only, a desktop session, and a kiosk service.
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
   There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
