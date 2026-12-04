@@ -1101,7 +1101,7 @@ Next:
       Ubuntu 22.04 has `vkms` in `linux-modules-extra`, which the step installs, and 24.04 has it already.
       The runners also have a Hyper-V display; `linuxkms` takes the first card with a connected output, which is `vkms`'s `card0`.
       The step passed its first run in the job itself.
-    - Next: a Raspberry Pi, for real hardware and a touchscreen.
+    - Next: a Raspberry Pi 3, for real hardware, a GLES 2.0 GPU, and a touchscreen, with [its checklist](dotnet-raspberry-pi-testing.md).
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
   There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.

@@ -2,34 +2,23 @@
 # Splitting the .NET Bindings for Upstream
 
 A plan for replacing [#14498](https://github.com/slint-ui/slint/pull/14498) with small pull requests,
-and for moving everything else into the fork `yurkinh/slint`, as of 2026-11-17, with the status on 2026-12-02.
+and for moving everything else into the fork `yurkinh/slint`, as of 2026-11-17, with the status on 2026-12-04.
 The roadmap of the bindings stays in [the plan](dotnet-bindings.md).
 
-## Status on 2026-12-02
+## Status on 2026-12-04
 
 | Step | Pull request | Status |
 |---|---|---|
-| 1a, pinch scale | [#15016](https://github.com/slint-ui/slint/pull/15016) | Merged on 2026-11-26, after ogoffart's approval, without the guard he asked for: when both fingers land on one point, `last_scale` is 0 and the next update divides by zero. To do: a follow-up pull request with the guard and a test |
+| 1a, pinch scale | [#15016](https://github.com/slint-ui/slint/pull/15016) | Merged on 2026-11-26 |
+| 1d, pinch guard | [#15325](https://github.com/slint-ui/slint/pull/15325), from `dotnet/1d-pinch-coincide` | Open since 2026-12-02, not reviewed yet. The guard that ogoffart asked for on #15016: while both fingers touch one point, the scale and rotation deltas are 0, and a test opens the pinch again. The fork has it as c46dfd33a0 |
 | 1b, macOS tray | [#15017](https://github.com/slint-ui/slint/pull/15017) | Merged on 2026-11-20 |
-| 1c, unit fonts | [#15018](https://github.com/slint-ui/slint/pull/15018) | Open. The maintainers want another design, 2026-11-27: ogoffart suggests a font variant of `LoadedResource`; tronical suggests compiling with `EmbedAllResources`, so that fonts and images become resources by index that the binding supplies to `from_compilation_unit`, which would also remove the `data:` URLs of the C# units. To do: agree on one with them, then rework #15018. Copilot also found that its test uses `spin_on`, which `master` no longer has |
+| 1c, unit fonts | [#15018](https://github.com/slint-ui/slint/pull/15018) | Open. The maintainers want another design, 2026-11-27: ogoffart suggests a font variant of `LoadedResource`; tronical suggests compiling with `EmbedAllResources`, so that fonts and images become resources by index that the binding supplies to `from_compilation_unit`, which would also remove the `data:` URLs of the C# units. To do: agree on one with them, then rework #15018, whose test still uses `spin_on` |
 | 2, ask first | [#14498](https://github.com/slint-ui/slint/pull/14498) | Asked on 2026-11-17; #14498 closed the same day |
-| 3, the binding | [#15019](https://github.com/slint-ui/slint/pull/15019), from `dotnet/core` | Open, opened as one pull request, not yet reviewed by a person. Copilot left 19 comments, see below. CI failed on 2026-11-27, after a merge of `master`, which replaced `spin_on` with `i_slint_compiler::poll_ready` (#15078): Cargo couldn't load the workspace. b1926bda94 fixed that on 2026-12-02, and the property trackers that #15015 broke, which take a context's change handler queue now; then the 91 library tests and the 993 cases passed. GitHub also reported conflicts with `master` that day, which a merge of `master` resolves |
-| Fork | [yurkinh/slint#2](https://github.com/yurkinh/slint/pull/2), `dotnet-fork` into `dotnet/main` | Open. Then: make `dotnet/main` the default branch, and port `dotnet/core`'s unit format in `generator/csharp/bundle.rs` and its `DotnetInstance` struct |
+| 3, the binding | [#15019](https://github.com/slint-ui/slint/pull/15019), from `dotnet/core` | Open, not reviewed by a person yet. On 2026-12-02 `master` was merged in and Copilot's 21 comments answered: 20 are fixed in b1926bda94, a88216fb1f, 2268e063be, and a3b0e5e886, and their threads resolved. Open on purpose: `data:` URLs bypass the image cache, which the rework of #15018 replaces. The 93 library tests and the 999 cases pass |
+| Fork | [yurkinh/slint#2](https://github.com/yurkinh/slint/pull/2), `dotnet-fork` into `dotnet/main` | Merged on 2026-12-02. `dotnet/main` is the fork's default branch since 2026-12-03, and has `dotnet/core` up to a3b0e5e886, with `bundle.rs` moved like on `dotnet/core`. The fork keeps its `DotnetInstance` enum, since live preview needs it. Its Browser job fails to compile the emscripten backend since the merge of `master`; the fix waits to be pushed |
 
-Copilot's comments on #15019 that still need a change, besides `spin_on`:
-
-- Threads: `claim_if_unclaimed` lets a thread-pool task that calls `invoke_from_event_loop` or `quit_event_loop` first become the Slint thread;
-  `slint_dotnet_value_equals` in `brush.rs` skips the Slint-thread guard;
-  `ComponentInstance.Window`, `Timer.IsRunning`, and `Timer.Interval` read a wrong-thread failure as a result, and leave the native error pending.
-- Lifetimes: `SpecialValues.cs` passes `DangerousGetHandle()` of an image that may be disposed;
-  `SlintException.cs` may leak the value that Rust returns when a callback threw;
-  `EventLoop.Run(Func<Task>)` keeps its continuation after the loop ended early, which can quit a later run.
-- Units: an image file without an extension isn't embedded; `data:` URLs bypass the image cache;
-  imported fonts are missing from the dependency file, so changing one doesn't rebuild the unit.
-  The rework of #15018 may replace the `data:` URLs.
-- Tests: `InteropTests` checks only public P/Invoke declarations; `AsyncTests` can see `"done"` before `"loading"`.
-- Smaller: the todo example keeps adapters subscribed after a toggle; `adb wait-for-device` in the smoke test can wait forever;
-  `from_compilation_unit_with_fonts` belongs to #15018.
+New work for the fork starts on a branch from `dotnet/main`, such as `dotnet/feature-next`, and merges back with a pull request.
+The next hardware test is [a Raspberry Pi 3](dotnet-raspberry-pi-testing.md).
 
 ## What the Maintainers Said
 
@@ -99,7 +88,7 @@ Everything else, which the fork builds, tests, and publishes as `yurkinh.slint.n
 
 ## Branches
 
-- `dotnet/1a-pinch-scale`, `dotnet/1b-tray-testing`, `dotnet/1c-compiled-units`: the enablers, each from `master`.
+- `dotnet/1a-pinch-scale`, `dotnet/1b-tray-testing`, `dotnet/1c-unit-fonts`, `dotnet/1d-pinch-coincide`: the enablers, each from `master`.
 - `dotnet/core`: `master` plus the binding of step 3, for the five platforms, cut from `dotnet_bindings`.
   It's the source of 3a to 3d, and keeps the core small in the fork whatever upstream decides.
 - `dotnet/main`: the fork's product and default branch, which starts as a copy of `dotnet/core`.
@@ -108,8 +97,8 @@ Everything else, which the fork builds, tests, and publishes as `yurkinh.slint.n
   then shows exactly what the fork adds over the core:
   the browser, hot reload, MVVM, `Slint.Markup`, Mapsui, the samples, the templates, and publishing.
   Afterwards `dotnet/main` merges `dotnet/core`, which merges `master`.
-- `dotnet_bindings` and `dotnet_dev` retire once their content is in `dotnet/core` and `dotnet/main`;
-  #14498 closes with links to the pull requests that replace it.
+- `dotnet_bindings`, `dotnet_dev`, and `dotnet-fork` are retired: their content is in `dotnet/core` and `dotnet/main`.
+- Features: a branch from `dotnet/main` each, such as `dotnet/feature-next`, merged back with a pull request in the fork.
 
 ## Pipelines
 
@@ -126,9 +115,10 @@ Everything else, which the fork builds, tests, and publishes as `yurkinh.slint.n
 
 ## Order
 
-1. Open 1a and 1b; draft 1c, and ask about it with the question of step 2.
-2. Cut `dotnet/core` from `dotnet_bindings` by removing the fork-only parts, with its CI for the five platforms.
-3. Create `dotnet/main` from `dotnet/core`, add `dotnet_fork.yaml` in the pull request from `dotnet-fork`,
+1. Done: open 1a and 1b; draft 1c, and ask about it with the question of step 2.
+2. Done: cut `dotnet/core` from `dotnet_bindings` by removing the fork-only parts, with its CI for the five platforms.
+3. Done: create `dotnet/main` from `dotnet/core`, add `dotnet_fork.yaml` in the pull request from `dotnet-fork`,
    merge that pull request, and make `dotnet/main` the fork's default branch.
-4. If upstream agrees, open 3a to 3d from `dotnet/core`, each when the one before it is reviewed.
-5. Close #14498 with links to whichever pull requests replace it.
+4. Now: #15019 waits for a review, as one pull request; split it into 3a to 3d if the maintainers ask.
+   #15018 waits for an agreed design, and #15325 for a review.
+5. Done: #14498 closed on 2026-11-17.
