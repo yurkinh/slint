@@ -1127,7 +1127,11 @@ Next:
         against 1.65 and 1.15 s with JIT in the same session, with 115 and 41 MB resident, against 141 and 67 MB.
         Its first run after copying took 1.9 s; the executable is 2.8 MB, next to the native library.
         The todo example of `Slint.Markup`, from 4e00aa578b, publishes without `IL` warnings, and adds and checks todos on the touchscreen.
-      - Not done yet: a desktop session and a kiosk service.
+      - On the desktop, labwc on Wayland, the todo example runs on winit, which picks Skia,
+        and on FemtoVG and the software renderer: the window resizes, and touch works like a mouse.
+        Stopping the desktop ends the app with an unhandled `SlintException` from the winit event loop.
+        From the console afterwards, `linuxkms` takes the display again.
+      - Not done yet: a kiosk service.
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
   There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
