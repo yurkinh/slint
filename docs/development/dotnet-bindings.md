@@ -1123,7 +1123,11 @@ Next:
         Resident memory: 141 MB on Skia and 67 MB on the software renderer, and 19 MB more without a precompiled unit.
       - The library's tests on arm64, from 4e00aa578b: 140 pass, and the one for Windows skips, in 19 s.
         The native library came from a Debian 13 VM in Lima, which has the Pi's glibc 2.41, with the default features and `testing`.
-      - Not done yet: Native AOT, which builds on Linux only, a desktop session, and a kiosk service.
+      - Native AOT, published in the VM: the todo example reaches its first frame in 1.05 s on Skia and 0.59 s on the software renderer,
+        against 1.65 and 1.15 s with JIT in the same session, with 115 and 41 MB resident, against 141 and 67 MB.
+        Its first run after copying took 1.9 s; the executable is 2.8 MB, next to the native library.
+        The todo example of `Slint.Markup`, from f6a421b5cb, publishes without `IL` warnings, and adds and checks todos on the touchscreen.
+      - Not done yet: a desktop session and a kiosk service.
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
   There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
