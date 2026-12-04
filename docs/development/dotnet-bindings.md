@@ -1101,7 +1101,27 @@ Next:
       Ubuntu 22.04 has `vkms` in `linux-modules-extra`, which the step installs, and 24.04 has it already.
       The runners also have a Hyper-V display; `linuxkms` takes the first card with a connected output, which is `vkms`'s `card0`.
       The step passed its first run in the job itself.
-    - Next: a Raspberry Pi 3, for real hardware, a GLES 2.0 GPU, and a touchscreen, with [its checklist](dotnet-raspberry-pi-testing.md).
+    - On a Raspberry Pi 3 Model B, 2026-12-04, with [its checklist](dotnet-raspberry-pi-testing.md):
+      the 64-bit Raspberry Pi OS on Debian 13, the official 7" touchscreen at 800x480,
+      and apps published on the Mac from the 1.19.0-preview.13 package for `linux-arm64`.
+      - The GPU is VC4, with OpenGL ES 2.0 through GBM. The software renderer, FemtoVG, and Skia all start and draw correctly,
+        and `linuxkms` picks Skia. The power supply first reported under-voltage, which a stronger one fixed.
+      - Touch works on all three renderers: taps, scrolling, sliders, combo boxes, the virtual keyboard example,
+        and panning, pinching, and rotating the Mapsui map. `SLINT_KMS_ROTATION` at 90, 180, and 270 turns the UI, and taps follow.
+      - Frames per second at full speed, software, FemtoVG, and Skia: the printer demo 48, 59, and 60;
+        home automation 37, 60, and 60; the energy monitor 11, 60, and 60; the Gallery 60 on all three.
+        The display's 60 Hz caps the rest, so the GPU renderers are the right choice on a Pi 3.
+      - lols, canvas mode: 122,000, 116,000, and 72,000 LOL/s; elements mode: 907, 857, and 828 LOL/s, bound by the producer's sleeps.
+      - Every run warns that it can't open `/dev/tty0`, since the user isn't in the `tty` group; nothing looked wrong.
+      - The energy monitor showed no logo: its unit held the logo as a `file://` URL of the build machine,
+        since the image didn't exist when the unit compiled, and the package didn't compile it again when it did.
+        The repository already compiles it again, since 9969f777bd, and the unit now fails on an image it can't read.
+      - From the start of the process to the todo example's first frame, with the files in the page cache,
+        on Skia and on the software renderer: JIT 1.7 and 1.15 s, ReadyToRun 1.5 and 1.0 s,
+        and with the `.slint` files compiled at startup, `SlintPrecompile=false`, 2.15 and 1.7 s.
+        The first run after copying took 3.4 s with JIT and 4.5 s with ReadyToRun, whose files are larger.
+        Resident memory: 141 MB on Skia and 67 MB on the software renderer, and 19 MB more without a precompiled unit.
+      - Not done yet: Native AOT, which builds on Linux only, the library's tests on arm64, a desktop session, and a kiosk service.
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
   There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
