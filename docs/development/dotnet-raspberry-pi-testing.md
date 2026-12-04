@@ -116,7 +116,7 @@ Stop an app with Ctrl+C on the Pi's keyboard, or with `kill` over SSH.
 
 5. **The library's tests on arm64.** The tests run without a display on the testing backend,
    and catch what differs on arm64, such as the sizes of structs in `InteropTests`.
-   `Slint.Tests` is an executable on Microsoft.Testing.Platform, so it runs on the Pi without the SDK:
+   `Slint.Tests` is an executable on Microsoft.Testing.Platform, so it runs on the Pi without the SDK.
 
    The tests find their images and translations relative to `bin/Debug/net10.0/` in the repository,
    and the generated code holds absolute paths of the checkout.
