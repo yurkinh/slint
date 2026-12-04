@@ -1126,7 +1126,7 @@ Next:
       - Native AOT, published in the VM: the todo example reaches its first frame in 1.05 s on Skia and 0.59 s on the software renderer,
         against 1.65 and 1.15 s with JIT in the same session, with 115 and 41 MB resident, against 141 and 67 MB.
         Its first run after copying took 1.9 s; the executable is 2.8 MB, next to the native library.
-        The todo example of `Slint.Markup`, from f6a421b5cb, publishes without `IL` warnings, and adds and checks todos on the touchscreen.
+        The todo example of `Slint.Markup`, from 4e00aa578b, publishes without `IL` warnings, and adds and checks todos on the touchscreen.
       - Not done yet: a desktop session and a kiosk service.
 - **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
   `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
