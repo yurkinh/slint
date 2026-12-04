@@ -721,7 +721,11 @@ extern "C" fn slint_em_on_composition(commit: bool, text: *const c_char) {
 #[allow(unsafe_code)]
 extern "C" fn slint_em_on_paste(text: *const c_char) {
     let text = unsafe { CStr::from_ptr(text) }.to_string_lossy().into_owned();
-    with_clipboard_event(text, |adapter, text_input, item| text_input.paste(adapter, item));
+    with_clipboard_event(text, |adapter, text_input, item| {
+        if let Some(access) = text_input.user_edit_access() {
+            text_input.paste(access, adapter, item);
+        }
+    });
 }
 
 /// Hands the selection to `slint_em_copied`, and deletes it if `cut`.
@@ -730,8 +734,11 @@ extern "C" fn slint_em_on_paste(text: *const c_char) {
 extern "C" fn slint_em_on_copy(cut: bool) {
     let text = with_clipboard_event(String::new(), |adapter, text_input, item| {
         text_input.copy(adapter);
-        if cut && !text_input.is_password() {
-            text_input.delete_selection(adapter, item, TextChangeNotify::TriggerCallbacks);
+        if cut
+            && !text_input.is_password()
+            && let Some(access) = text_input.user_edit_access()
+        {
+            text_input.delete_selection(access, adapter, item, TextChangeNotify::TriggerCallbacks);
         }
     });
     if !text.is_empty() {
