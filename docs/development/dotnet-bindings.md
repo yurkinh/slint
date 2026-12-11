@@ -514,7 +514,7 @@ Done:
 - **14.** The upstream pull request, [#14498](https://github.com/slint-ui/slint/pull/14498), out of draft.
   Superseded: upstream declined new language bindings on 2026-11-12, and #14498 closed on 2026-11-17.
   [Splitting the .NET bindings for upstream](dotnet-upstream-split.md) replaces it, with its status:
-  #15016 and #15017 merged, #15018 waits for a new design, and #15019, the minimal binding of `dotnet/core`, waits for review.
+  #15016, #15017, and #15325 merged, #15018 waits for a new design, and #15019, the minimal binding of `dotnet/core`, waits for review.
   The history below is of #14498.
   On 2026-11-04, `dotnet_bindings` merged `dotnet_dev` up to item 25, phase 4,
   so it has iOS, the templates, Microcharts' `Image.FromPremultipliedRgba8`, the browser, embedding, and MVVM,
