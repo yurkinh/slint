@@ -149,6 +149,7 @@ path = [
   "pnpm-lock.yaml",
   "rustfmt.toml",
   "*.md",
+  ".agents/skills/*/*.md",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Copyright © SixtyFPS GmbH <info@slint.dev>"
@@ -763,6 +764,7 @@ path = [
   "tools/editor/ui/icons/lucide/move.svg",
   "tools/editor/ui/icons/lucide/plus.svg",
   "tools/editor/ui/icons/lucide/smartphone.svg",
+  "tools/editor/ui/icons/lucide/smartphone-landscape.svg",
   "tools/editor/ui/icons/lucide/square.svg",
   "tools/editor/ui/icons/lucide/square-filled.svg",
   "tools/editor/ui/icons/lucide/trash.svg",
