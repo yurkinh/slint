@@ -1,5 +1,5 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
-// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 
 #![doc = include_str!("README.md")]
 #![doc(html_logo_url = "https://slint.dev/logo/slint-logo-square-light.svg")]
@@ -38,6 +38,8 @@ mod images;
 mod itemrenderer;
 #[cfg(feature = "opengl")]
 pub mod opengl;
+#[cfg(test)]
+mod tests;
 #[cfg(feature = "wgpu-31")]
 pub mod wgpu;
 #[cfg(feature = "wgpu-31")]
@@ -127,6 +129,7 @@ pub struct FemtoVGRenderer<B: GraphicsBackend> {
     graphics_cache: itemrenderer::ItemGraphicsCache<B::Renderer>,
     layer_cache: itemrenderer::LayerCache<B::Renderer>,
     texture_cache: RefCell<images::TextureCache<B::Renderer>>,
+    image_cache_last_drawing: i_slint_core::graphics::cache::LastDrawing,
     box_shadow_cache: itemrenderer::FemtovgBoxShadowCache<B::Renderer>,
     text_layout_cache: sharedparley::TextLayoutCache,
     rendering_metrics_collector: RefCell<Option<Rc<RenderingMetricsCollector>>>,
@@ -145,6 +148,7 @@ impl<B: GraphicsBackend> FemtoVGRenderer<B> {
             graphics_cache: Default::default(),
             layer_cache: Default::default(),
             texture_cache: Default::default(),
+            image_cache_last_drawing: Default::default(),
             box_shadow_cache: Default::default(),
             text_layout_cache: Default::default(),
             rendering_metrics_collector: Default::default(),
@@ -196,6 +200,7 @@ impl<B: GraphicsBackend> FemtoVGRenderer<B> {
         }
 
         let window_inner = WindowInner::from_pub(window);
+        let image_caches = i_slint_core::graphics::cache::ImageCaches::of_window(window_inner);
         let scale = window_inner.scale_factor().ceil();
 
         window_inner
@@ -269,11 +274,11 @@ impl<B: GraphicsBackend> FemtoVGRenderer<B> {
                     &self.graphics_cache,
                     &self.layer_cache,
                     &self.texture_cache,
+                    image_caches.svg_cache(),
                     &self.box_shadow_cache,
                     &self.text_layout_cache,
                     window,
-                    window_size.width,
-                    window_size.height,
+                    window_size,
                     render_target,
                 );
 
@@ -319,6 +324,7 @@ impl<B: GraphicsBackend> FemtoVGRenderer<B> {
                 // Delete any images and layer images (and their FBOs) before making the context not current anymore, to
                 // avoid GPU memory leaks.
                 self.texture_cache.borrow_mut().drain();
+                image_caches.trim_after_drawing(window_size, &self.image_cache_last_drawing);
                 drop(item_renderer);
                 Ok(())
             })
@@ -374,15 +380,10 @@ impl<B: GraphicsBackend> RendererSealed for FemtoVGRenderer<B> {
         &self,
         component: i_slint_core::item_tree::ItemTreeRef,
         _items: &mut dyn Iterator<Item = Pin<i_slint_core::items::ItemRef<'_>>>,
-    ) -> Result<(), i_slint_core::platform::PlatformError> {
+    ) {
         self.text_layout_cache.component_destroyed(component);
-        if !self.graphics_cache.is_empty() || !self.layer_cache.is_empty() {
-            self.graphics_backend.with_graphics_api(|_| {
-                self.graphics_cache.component_destroyed(component);
-                self.layer_cache.component_destroyed(component);
-            })?;
-        }
-        Ok(())
+        self.graphics_cache.component_destroyed(component);
+        self.layer_cache.component_destroyed(component);
     }
 
     fn set_window_adapter(&self, window_adapter: &Rc<dyn WindowAdapter>) {
@@ -480,6 +481,7 @@ impl<B: GraphicsBackend> FemtoVGRendererExt for FemtoVGRenderer<B> {
             graphics_cache: Default::default(),
             layer_cache: Default::default(),
             texture_cache: Default::default(),
+            image_cache_last_drawing: Default::default(),
             box_shadow_cache: Default::default(),
             text_layout_cache: Default::default(),
             rendering_metrics_collector: Default::default(),

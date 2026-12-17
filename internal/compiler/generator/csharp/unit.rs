@@ -1,5 +1,5 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
-// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 
 use crate::CompilerConfiguration;
 use crate::EmbedResourcesKind;
@@ -51,7 +51,7 @@ pub async fn compile(
     };
     let unit =
         crate::llr::lower_to_item_tree::lower_to_item_tree(document, &loader.compiler_config);
-    let resources = crate::embedded_resources::pre_rendered_resources(document);
+    let resources = crate::embedded_resources::pre_rendered_resources(&unit);
 
     let mut fonts = BTreeMap::new();
     for doc in loader.all_documents() {

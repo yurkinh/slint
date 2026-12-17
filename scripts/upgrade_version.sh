@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright © SixtyFPS GmbH <info@slint.dev>
-# SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
+# SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 #
 # Set the version of Slint to <major>.<minor>.<patch> in the whole repository.
 #
@@ -55,6 +55,9 @@ sed -i 's/slint-dev==[0-9]*\.[0-9]*\.[0-9]*\(.*\)"/slint-dev=='"$version"'\1"/' 
 
 # Version of the .NET packages
 sed -i 's#<Version>[0-9]*\.[0-9]*\.[0-9]*</Version>#<Version>'"$version"'</Version>#' api/dotnet/Directory.Build.props
+
+# The highlight.js grammar that the Claude plugin loads from npm
+sed -i 's/highlightjs-slint@[0-9]*\.[0-9]*\.[0-9]*"/highlightjs-slint@'"$version"'"/' ai-plugins/mcp/.claude-plugin/plugin.json
 
 # VersionCheck
 sed -i "s/VersionCheck_[0-9]*_[0-9]*_[0-9]*;/VersionCheck_${major}_${minor}_${patch};/" api/rs/slint/lib.rs api/slint-sc/lib.rs

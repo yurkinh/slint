@@ -294,10 +294,12 @@ Hani
 hdmipi
 heapless
 hidpi
+highlightjs
 highp
 HINSTANCE
 Hira
 hkdf
+hljs
 hmac
 hlayout
 hmenu
@@ -343,6 +345,7 @@ itertools
 ivars
 Jemalloc
 jemallocator
+jtag
 kateversion
 Kconfig
 KDAB
@@ -566,6 +569,7 @@ pystruct
 pytest
 qreal
 qskinny
+QSPI
 qtbase
 qtsvg
 qttypes

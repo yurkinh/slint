@@ -1,5 +1,5 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
-// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 
 mod apply_default_properties_from_style;
 mod binding_analysis;
@@ -161,13 +161,11 @@ pub async fn run_passes(
             &palette,
             diag,
         );
-        let edition = component.root_element.borrow().edition();
         lower_states::lower_states(
             component,
             &doc.local_registry,
             &symbol_counters,
             &mut forwarded_references,
-            edition,
             diag,
         );
         lower_text_input_interface::lower_text_input_interface(component);
@@ -291,13 +289,16 @@ pub async fn run_passes(
     }
     default_geometry::adjust_image_clip_rects(doc);
 
+    doc.visit_all_used_components(|component| {
+        lower_platform::lower_platform(component, type_loader);
+    });
+
     let global_analysis =
         binding_analysis::binding_analysis(doc, &type_loader.compiler_config, diag);
     unique_id::assign_unique_id(doc);
 
     doc.visit_all_used_components(|component| {
         key_bindings::warn_duplicates(component, diag);
-        lower_platform::lower_platform(component, type_loader);
 
         // Don't perform the empty rectangle removal when debug info is requested, because the resulting
         // item tree ends up with a hierarchy where certain items have children that aren't child elements
@@ -313,6 +314,8 @@ pub async fn run_passes(
 
     remove_aliases::remove_aliases(doc, diag);
     remove_return::remove_return(doc, &symbol_counters);
+
+    embed_images::read_image_headers(doc, &type_loader.compiler_config, diag);
 
     doc.visit_all_used_components(|component| {
         if !diag.has_errors() {
