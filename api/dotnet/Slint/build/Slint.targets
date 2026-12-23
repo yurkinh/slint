@@ -110,6 +110,8 @@
 
   <ItemGroup Condition="'$(_SlintPlatform)' == 'ios' and Exists('$(_SlintIOSLibrary)')">
     <NativeReference Include="$(_SlintIOSLibrary)" Kind="Framework" />
+    <!-- CoreCLR loads it at startup, but the trimmer removes it from an app whose C# code uses no iOS API. -->
+    <TrimmerRootDescriptor Include="$(MSBuildThisFileDirectory)Slint.iOS.xml" />
   </ItemGroup>
 
   <ItemGroup>
