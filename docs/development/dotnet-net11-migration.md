@@ -1,0 +1,168 @@
+<!-- cSpell: ignore yurkinh devicectl mlaunch mtouch MVID workloadset -->
+# Migrating the .NET Bindings to .NET 11
+
+The plan for item 29 of [the roadmap](dotnet-bindings.md#roadmap).
+Work on the branch `dotnet/feature-net11` of the fork `yurkinh/slint`, and merge it into `dotnet/main` with a pull request.
+Record the results here, with the date.
+
+## Decisions
+
+- **.NET 11 only**, 2026-12-23: once the migration is finished, no project or package targets `net10.0`.
+  .NET 10 is the long-term support release, so users who stay on it keep the last preview built for it.
+- `dotnet/main` stays on .NET 10 until the migration is finished, so that fixes can still go out.
+- `dotnet/core` stays on .NET 10, since #15019 is under review.
+  Its merges into `dotnet/main` conflict on the files that both change, mainly the workflows and `Directory.Build.props`.
+
+## What Changes
+
+| Part | .NET 10 | .NET 11 | Consequence |
+|---|---|---|---|
+| SDK | 10.0.401 | 11.0.100 | `global.json` and every workflow |
+| Android runtime | Mono | CoreCLR | Retest startup, memory, APK size, and the activity events |
+| iOS runtime | Mono, or Native AOT | CoreCLR, or Native AOT | Retest the simulator and a device |
+| .NET for iOS | 26.5, with Xcode 26.6 | 27.2, with Xcode 27.2 | CI moves from the runner `macos-26` to `xcode-27` |
+| Emscripten | 3.1.56 | 6.0.2 | The workarounds for the old version may go |
+| x64 processors | x86-64-v1 | x86-64-v2 | A new minimum to document |
+| `dotnet watch` on mobile | Starts the app, applies nothing | Applies C# changes over a WebSocket | [Hot reload](#phase-4-hot-reload-on-android-and-ios) |
+
+The projects use no API that .NET 11 removed or made obsolete.
+They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
+
+## Phase 1: Desktop
+
+- [x] Set `net11.0` in every project, the test driver, and the smoke test, and pin SDK 11.0.100.
+- [x] Run `Slint.Tests` on macOS: 140 passed and 1 skipped, which only runs on Windows, on 2026-12-23.
+- [ ] Run the test driver over `tests/cases`; all 1009 cases passed on .NET 10.
+- [ ] Build `examples/dotnet.slnx`, check its formatting, and run the smoke test.
+- [ ] Run the tests of the Mapsui control, and build its samples.
+- [ ] Publish `lols` with Native AOT, and an app as a single file, and start both.
+- [ ] Compare the startup time and memory of `lols` with .NET 10.
+
+## Phase 2: Browser
+
+- [ ] Build `slint_dotnet.a` without `scripts/strip_wasm_features.py`.
+  If Emscripten 6.0.2 accepts the objects, delete the script.
+- [ ] Try `WasmNativeStrip` without the override in `Slint.targets`.
+- [ ] Check that `slint_emscripten.js` works with Emscripten 6.0.2, whose JavaScript libraries changed since 3.1.56.
+- [ ] Publish `BrowserTest`, and run all its steps in headless Chrome, with WebGL and with the software renderer.
+- [ ] Build the browser versions of `todo`, `gallery`, and Mapsui.
+  Mapsui links SkiaSharp's library for WebAssembly, which must support Emscripten 6.0.2; it may need a newer SkiaSharp.
+- [ ] Compare the download size: 33 MB, or 7.2 MB with Brotli, on .NET 10.
+- [ ] Check that `dotnet watch` still applies C# changes in the browser.
+
+## Phase 3: Android and iOS
+
+- [ ] Android: build `todo` and `lols`, and run the smoke test on the `Pixel_9` emulator.
+- [ ] Android: check that `SlintActivity` saves and restores its state on CoreCLR, and that callbacks arrive on the Slint thread.
+- [ ] Android: compare the startup time and the APK size with .NET 10.
+- [ ] iOS: build `todo` and `lols` with Xcode 27.2, and run the smoke test in a simulator.
+  The simulator can't run Skia on wgpu 31, so the test uses the software renderer.
+- [ ] iOS: run `todo` on the iPhone 13, with CoreCLR and with Native AOT.
+  Its free provisioning profile expired on 2026-12-18, so renew it in Xcode first.
+
+## Phase 4: Hot Reload on Android and iOS
+
+With .NET 10, `dotnet watch` started an Android app, but its agent never connected back, even for an app without Slint.
+.NET 11 adds what was missing:
+
+- A WebSocket transport between `dotnet watch` and the app, and a choice of device with `--device`.
+- On Android, the build packages the agent and forwards the port with `adb reverse`.
+- On iOS, the build copies the agent to a device and forwards the port with `mlaunch`,
+  and [a deadlock at startup](https://github.com/dotnet/sdk/pull/54023) is fixed.
+
+These are statements of the release notes and the SDK's targets; none is verified with Slint yet.
+
+### Checks
+
+Run each check first with a plain `dotnet new android` or `dotnet new ios` app, as the control.
+If the control fails, the problem is in .NET: record the version and the upstream issue, and move on.
+
+| Check | Android emulator | iOS simulator | iPhone 13 |
+|---|---|---|---|
+| H0. The control app applies a C# change | | | |
+| H1. `todo` starts under `dotnet watch`, and the agent connects | | | |
+| H2. A change in a callback's body applies without a restart | | | |
+| H3. The to-do list keeps its items after the change | | | |
+| H4. Five changes in a row apply | | | |
+| H5. A change that can't apply restarts the app, or says why | | | |
+| H6. Ctrl+R restarts the app, and the next change applies | | | |
+| H7. The app still applies changes after going to the background and back | | | |
+| H8. A change to a page of `Slint.Markup` renders the window again | | | |
+
+For H2, change what adding an item does in `examples/todo/dotnet/TodoLogic.cs`.
+The process must stay the same, so compare its ID before and after.
+
+Android, with the library from [Android](dotnet-bindings.md#android):
+
+```sh
+export SlintAndroid=true
+dotnet watch --project examples/todo/dotnet-android --device emulator-5554
+adb shell pidof dev.slint.dotnet.todo
+```
+
+iOS, with the framework from [iOS](dotnet-bindings.md#ios):
+
+```sh
+dotnet watch --project examples/todo/dotnet-ios --device <simulator UDID>
+dotnet watch --project examples/todo/dotnet-ios -r ios-arm64 --device <iPhone UDID>
+```
+
+Add `--verbose` if the agent doesn't connect.
+
+### Risks With Slint
+
+- **The entry point.** Slint owns the event loop: `Run` never returns on iOS, and `android_main` calls the C# code on its own thread.
+  The agent starts before `Main`, so H1 shows whether it survives both.
+- **The runtime identifier on an iPhone.** `TodoIOS.csproj` defaults to `iossimulator-arm64`.
+  `dotnet watch` of SDK 11.0.100 then reads the WebSocket key of the simulator build, even with a device selected.
+  The fix, [dotnet/sdk#56723](https://github.com/dotnet/sdk/pull/56723), is only in `main`;
+  its backport to 11.0.2xx, [#57234](https://github.com/dotnet/sdk/pull/57234), was open on 2026-12-23.
+  The command above passes `-r ios-arm64` to avoid it; H1 on the iPhone shows whether that is enough.
+- **The registrar on an iPhone.** Hot Reload needs assemblies that the build doesn't modify.
+  If the build stops with an error about the registrar, set `Registrar=partial-static` and `MtouchLink=None` for Debug builds.
+  If `todo` needs them, so do the templates and the README.
+- **`EmbedAssembliesIntoApk`.** The Android samples set it, so that `adb` can install the APK.
+  Check H1 with and without it.
+- **`SlintAndroid=true`.** `dotnet watch` must build and evaluate with it, so set it in the environment.
+
+### `.slint` Files on a Device
+
+`dotnet watch` applies only C# changes.
+`.slint` files need their own design, since the app loads them from its package:
+`Slint.targets` turns off `SlintLivePreview` on both platforms, with the warning `SLINT002`.
+Start it only after H2 passes.
+
+- [ ] Check what a changed `.slint` file does under `dotnet watch`.
+  The build turns it into generated C# code and a compiled unit, so a restart is the likely result.
+- [ ] Choose between two designs: copying changed files to the device, where `LiveReloadingComponent` watches them,
+  or sending them over a connection of our own.
+- [ ] Prototype the chosen one in the Android emulator and the iOS simulator.
+  A simulator app can read the Mac's files, so live reload may work there without any copying.
+
+## Phase 5: CI, Packages, and Documentation
+
+- [x] Set SDK 11.0.100 and the `net11.0` paths in the four workflows.
+- [ ] Move the iOS jobs of `ci.yaml` and `publish_nuget_package.yaml` to the runner `xcode-27`.
+  Select Xcode 27.2, since the runner defaults to 27.1, and install the workload set `11.0.100.1`.
+  [An open issue](https://github.com/actions/runner-images/issues/15553) reports very high load with a booted simulator there.
+- [ ] Update the comments in the workflows about newer SDKs.
+- [ ] Generate an app from every template, and build and start it from local packages.
+- [ ] Update `api/dotnet/README.md`, with the SDK, the x64 minimum, and what Phase 4 proves about hot reload.
+- [ ] Update [the plan](dotnet-bindings.md) and the Windows and Raspberry Pi checklists where they name .NET 10.
+  Leave dated results as they are.
+- [ ] Add the change to `api/dotnet/WHATS_NEW.md`, as a breaking change.
+- [ ] Run the publish workflow as a dry run.
+
+## Phase 6: Hardware and Other Repositories
+
+- [ ] Windows: run [the checklist](dotnet-windows-testing.md) again.
+- [ ] Raspberry Pi 3: run checks 5 and 6 of [the checklist](dotnet-raspberry-pi-testing.md) again.
+  .NET 11 compiles its ARM64 libraries for LSE, which the Cortex-A53 lacks, so apps without Native AOT may start more slowly.
+- [ ] Once a preview for .NET 11 is published, move the forks of Microcharts and DrawnUI to it.
+
+## Done When
+
+- The fork's CI passes on `dotnet/feature-net11`, the iOS jobs included.
+- The hot reload table is filled in, and every failure has a cause and an issue, ours or upstream.
+- No project, template, workflow, or instruction targets `net10.0`.
+- The dry run of the publish workflow passes.

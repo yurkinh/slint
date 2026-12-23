@@ -1038,7 +1038,8 @@ Next:
       and `SlintPause`, `SlintResume`, and `SlintLowMemory` report the other events.
       The bytes go through a buffer that C# fills with `slint_dotnet_android_state_set`, so that neither side frees the other's memory.
       `examples/todo/dotnet-android` keeps its list this way, like the Rust version.
-    - Next, once .NET 11 is out: hot reload on Android, to re-test and design with it.
+    - Next: hot reload on Android and iOS with .NET 11, whose `dotnet watch` has a transport for mobile,
+      in [phase 4 of the migration](dotnet-net11-migration.md#phase-4-hot-reload-on-android-and-ios), see item 29.
       With .NET 10, `dotnet watch` deploys and starts an app, but its Hot Reload agent never connects back,
       for a plain `dotnet new android` app as much as for a Slint one, so C# changes don't apply.
       Live reload of `.slint` files would need the changed files on the device, since the app loads them from its files directory;
@@ -1361,6 +1362,13 @@ Next:
       The browser sample runs on macOS, and Windows adds nothing to it.
   - Later: DrawnUI's OpenGL path, for less copying.
   - Limits: inside a view, screen readers see one image; Mapsui's `MapView`, a MAUI control with pins and callouts, isn't part of it.
+
+- **29.** .NET 11, as the only version that the bindings support, on the branch `dotnet/feature-net11`,
+  with [a plan of its own](dotnet-net11-migration.md).
+  - In progress since 2026-12-23: the projects target `net11.0`, and `Slint.Tests` passes on macOS.
+  - Next: the rest of the desktop, the browser with Emscripten 6.0.2, then Android and iOS, which move from Mono to CoreCLR.
+  - The main thing to verify is C# hot reload on Android and iOS, which didn't work with .NET 10.
+  - `dotnet/main` stays on .NET 10 until the migration is finished.
 
 ## Live Reload
 
