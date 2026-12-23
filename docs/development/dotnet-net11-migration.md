@@ -40,15 +40,22 @@ They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
 
 ## Phase 2: Browser
 
-- [ ] Build `slint_dotnet.a` without `scripts/strip_wasm_features.py`.
-  If Emscripten 6.0.2 accepts the objects, delete the script.
-- [ ] Try `WasmNativeStrip` without the override in `Slint.targets`.
-- [ ] Check that `slint_emscripten.js` works with Emscripten 6.0.2, whose JavaScript libraries changed since 3.1.56.
-- [ ] Publish `BrowserTest`, and run all its steps in headless Chrome, with WebGL and with the software renderer.
-- [ ] Build the browser versions of `todo`, `gallery`, and Mapsui.
-  Mapsui links SkiaSharp's library for WebAssembly, which must support Emscripten 6.0.2; it may need a newer SkiaSharp.
-- [ ] Compare the download size: 33 MB, or 7.2 MB with Brotli, on .NET 10.
-- [ ] Check that `dotnet watch` still applies C# changes in the browser.
+All on 2026-12-23, on macOS with SDK 11.0.100:
+
+- [x] Build `slint_dotnet.a` without `scripts/strip_wasm_features.py`: Emscripten 6.0.2 accepts the objects, so the script is gone.
+- [x] Try `WasmNativeStrip` without the override in `Slint.targets`: it works, and makes the download smaller.
+- [x] Check that `slint_emscripten.js` works with Emscripten 6.0.2: it does, without changes.
+- [x] Publish `BrowserTest`, and run all its steps in headless Chrome, with WebGL and with the software renderer: all pass.
+  Chrome first rejected the module: Rust's standard library has the legacy exception instructions, and .NET 11's runtime the new ones.
+  `Slint.targets` now has Emscripten translate them, with `-sBINARYEN_EXTRA_PASSES=--translate-to-exnref`.
+- [x] Build the browser versions of `todo`, `gallery`, and Mapsui, and run Mapsui's steps in Chrome.
+  SkiaSharp 3.119.4 doesn't link with Emscripten 6.0.2, so Mapsui moved to 5.4.0-beta.3, which uses SkiaSharp 4.158.1.
+- [x] Compare the download size of `dotnet.native.wasm`: 18.5 MB, or 4.4 MB with Brotli, instead of 33 MB, or 7.2 MB.
+- [x] Check that `dotnet watch` still applies C# changes in the browser: it does, but .NET 11 then reloads the page.
+  Its script reloads any page without `window.Blazor`, which .NET 10 set for every WebAssembly app.
+  The templates and examples set `globalThis.Blazor`, which keeps the page and its state.
+- [ ] Report the reload to `dotnet/sdk`.
+- [ ] Test in Firefox and Safari, which must support the new exception instructions too.
 
 ## Phase 3: Android and iOS
 
@@ -57,9 +64,11 @@ They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
 - [ ] Android: compare the startup time and the APK size with .NET 10.
 - [x] iOS: build `todo` and `lols` with Xcode 27.2, and run the smoke test with `todo` in a simulator.
   The simulator can't run Skia on wgpu 31, so the test uses the software renderer.
-- [ ] iOS: run `todo` on the iPhone 13 in Release, with CoreCLR and with Native AOT.
-  Debug builds run, see [hot reload](#phase-4-hot-reload-on-android-and-ios).
-  The free provisioning profile is valid until 2026-12-30.
+- [x] iOS: run `todo` and `lols` on the iPhone 13 in Release, with CoreCLR and with Native AOT, on 2026-12-23.
+  `lols` didn't link with CoreCLR: the trimmer removes `Microsoft.iOS.dll` from an app whose C# code uses no iOS API,
+  but the runtime loads it at startup. `Slint.iOS.xml` now keeps it.
+  One run each of `lols`: 207,000 LOL/s in canvas mode and 879 in elements mode with CoreCLR, 191,000 and 794 with Native AOT.
+  Publish with Native AOT from a clean output directory: after a CoreCLR build, the app bundle kept its assemblies.
 
 ## Phase 4: Hot Reload on Android and iOS
 

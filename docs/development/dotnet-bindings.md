@@ -308,14 +308,13 @@ Build with `-p:SlintCargoProfile=release` to use the release build instead,
 and rebuild the C# project after building the native library for the first time.
 At run time, `SLINT_DOTNET_NATIVE_LIBRARY` overrides the library path.
 
-For the browser, with rustup's `wasm32-unknown-emscripten` target and `llvm-tools` component,
-and the `wasm-tools` workload, but no Emscripten SDK of its own:
+For the browser, with rustup's `wasm32-unknown-emscripten` target and the `wasm-tools` workload, but no Emscripten SDK of its own:
 
 ```sh
 scripts/build_dotnet_browser.sh
 cd api/dotnet/BrowserTest
 dotnet publish -c Release
-node ../../../scripts/run_in_chrome.mjs steps/run.json bin/Release/net10.0/publish/wwwroot
+node ../../../scripts/run_in_chrome.mjs steps/run.json bin/Release/net11.0/publish/wwwroot
 ```
 
 `dotnet run` in a browser project serves it for a try by hand.
@@ -597,7 +596,7 @@ Done:
     and renders a frame to a canvas.
     It needed four changes:
     - The objects lose the target features `bulk-memory-opt` and `call-indirect-overlong`, which the Emscripten 3.1.56 of .NET 10 doesn't know,
-      and `WasmNativeStrip` is off: `scripts/strip_wasm_features.py`.
+      and `WasmNativeStrip` is off. .NET 11 needs neither, see item 29.
     - The interpreter's web-only code checks `target_os = "unknown"`, so Emscripten takes the native code, without `wasm-bindgen`.
     - The 10 imports that take function pointers take them as `nint`, behind wrappers with the typed signatures:
       Mono on WebAssembly has no interpreter-to-native call for function-pointer parameters, and aborts at the first one.
@@ -644,7 +643,7 @@ Done:
       the attributes struct of `emscripten_webgl_create_context` has `int` fields up to Emscripten 3.1.56, which .NET 10 links with,
       and `bool` fields after, so the Rust struct overran the stack, which only the optimized link of a publish showed.
     - `run_in_chrome.mjs` renders WebGL with SwiftShader, as CI's machines without a GPU do, and `LOCALE` sets the browser's language.
-    - A published app downloads `dotnet.native.wasm` of 33 MB, or 7.2 MB with Brotli.
+    - A published app downloads `dotnet.native.wasm` of 33 MB, or 7.2 MB with Brotli; with .NET 11, 18.5 MB, or 4.4 MB.
     - The browser examples aren't in `examples/dotnet.slnx`, since CI builds it without the `wasm-tools` workload.
   - Phase 4, CI and docs:
     - Done: `dotnet_browser` of `ci.yaml` publishes a trimmed Release build of `BrowserTest`, runs all its steps in headless Chrome,
@@ -1367,7 +1366,9 @@ Next:
   with [a plan of its own](dotnet-net11-migration.md).
   - In progress since 2026-12-23: the projects target `net11.0`, and the tests, the test driver, and the examples pass on macOS.
   - C# hot reload, which didn't work with .NET 10, works in the Android emulator, the iOS simulator, and on an iPhone 13.
-  - Next: the browser with Emscripten 6.0.2, and CI.
+  - Release builds of `todo` and `lols` run on the iPhone 13, with CoreCLR and with Native AOT.
+  - The browser works with Emscripten 6.0.2, with a download 40 percent smaller.
+  - Next: CI, and the open checks of the plan.
   - `dotnet/main` stays on .NET 10 until the migration is finished.
 
 ## Live Reload
