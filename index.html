@@ -516,7 +516,7 @@ app.Run();</code></pre>
   such as one global per page.
   The view model can raise its changes on any thread; the component updates on the Slint thread.
   <code>dotnet new slint --mvvm</code> creates an app with a view model,
-  and <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/mvvm/dotnet"><code>examples/mvvm/dotnet</code></a>
+  and <a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/mvvm/dotnet"><code>examples/mvvm/dotnet</code></a>
   binds the view models of the MVVM-Samples of CommunityToolkit.Mvvm.
 </p>
 <p>
@@ -873,7 +873,7 @@ protected override void SlintRestoreState(byte[] state) =&gt; Apply(JsonSerializ
   Android drops the saved state when the user closes the app, so keep what must outlast that in files or preferences.
 </p>
 <p>
-  See the <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo/dotnet-android">todo example for Android</a>,
+  See the <a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo/dotnet-android">todo example for Android</a>,
   which shares its logic with the desktop version and keeps its list this way.
 </p>
 
@@ -905,7 +905,7 @@ protected override void SlintRestoreState(byte[] state) =&gt; Apply(JsonSerializ
   </li>
   <li>
     <p>Add an <code>Info.plist</code> that names Slint's scene delegate, which iOS 27 requires,
-      like the one of <a href="https://github.com/yurkinh/slint/blob/dotnet_bindings/examples/todo/dotnet-ios/Info.plist">the todo example</a>:</p>
+      like the one of <a href="https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Info.plist">the todo example</a>:</p>
     <pre><code class="language-xml">&lt;key&gt;UIApplicationSceneManifest&lt;/key&gt;
 &lt;dict&gt;
   &lt;key&gt;UIApplicationSupportsMultipleScenes&lt;/key&gt;
@@ -949,7 +949,7 @@ protected override void SlintRestoreState(byte[] state) =&gt; Apply(JsonSerializ
     with the UIKit notifications of .NET for iOS, which arrive on the Slint thread:
     <pre><code class="language-csharp">var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "state.json");
 using var observer = UIKit.UIApplication.Notifications.ObserveDidEnterBackground((_, _) =&gt; File.WriteAllBytes(file, SaveState(app)));</code></pre>
-    Read the file back after <code>Create</code>, as <a href="https://github.com/yurkinh/slint/blob/dotnet_bindings/examples/todo/dotnet-ios/Program.cs">the todo example</a> does.
+    Read the file back after <code>Create</code>, as <a href="https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Program.cs">the todo example</a> does.
   </li>
   <li>
     Native AOT works on devices: set <code>&lt;PublishAot&gt;true&lt;/PublishAot&gt;</code> in the project file, not with <code>-p:</code>,
@@ -1084,7 +1084,7 @@ SLINT_BACKEND=linuxkms ./MyApp</code></pre>
 <h2 id="building-from-source">Building From Source</h2>
 <p>
   Build the native library, the compiler, and the packages yourself for a platform or a change that isn't published.
-  This needs <a href="https://rustup.rs">Rust</a> and a clone of the <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings"><code>dotnet_bindings</code> branch</a>.
+  This needs <a href="https://rustup.rs">Rust</a> and a clone of the <a href="https://github.com/yurkinh/slint/tree/dotnet/main"><code>dotnet/main</code> branch</a>.
   From the repository root, on an Apple Silicon Mac:
 </p>
 <pre><code class="language-sh"># The native library and the compiler for this machine
@@ -1115,7 +1115,7 @@ dotnet pack Slint -c Release -o ../../out/packages -p:Version=1.19.0-local.1 \
   <li>A local pack has the platforms whose binaries you built.
     The publish workflow builds all eight runtime identifiers on GitHub's runners.</li>
   <li>The Android build needs the NDK's compilers in environment variables,
-    as in <a href="https://github.com/yurkinh/slint/blob/dotnet_bindings/docs/development/dotnet-bindings.md#android">the developer guide</a>.
+    as in <a href="https://github.com/yurkinh/slint/blob/dotnet/main/docs/development/dotnet-bindings.md#android">the developer guide</a>.
     <code>-p:SlintAndroid=true</code> needs the .NET Android workload, from <code>dotnet workload install android</code>.
     Leave both out for a desktop-only package.</li>
   <li>These packages have the ID <code>Slint</code>.
@@ -1159,36 +1159,36 @@ dotnet pack Slint -c Release -o ../../out/packages -p:Version=1.19.0-local.1 \
   next to the Rust, C++, Node.js, and Python ones. Run one with <code>dotnet run --project &lt;directory&gt;</code>:
 </p>
 <ul>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/memory/dotnet">Memory game</a>: models, records, callbacks, and a timer.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo/dotnet">Todo</a>: sorting and filtering with the model adapters, and a confirmation before closing.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo-mvc/dotnet">Todo MVC</a>: controllers, repositories, and adapters for the globals of the UI.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/7guis/dotnet">7GUIs</a>: a flight booker, CRUD with a filtered list, a circle drawer with undo, and a spreadsheet.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/gallery/dotnet">Widgets gallery</a>: every standard widget, a sortable table, and bundled translations.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/printerdemo/dotnet">Printer demo</a>: globals, a progress timer, and switching between English and French.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/energy-monitor/dotnet">Energy monitor</a>: live weather from Open-Meteo, timers, and a kiosk mode.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/weather-demo/dotnet">Weather demo</a>: forecasts and a location search with HttpClient, and a forecast graph.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/home-automation/dotnet">Home automation</a>: a large touch UI with a clock.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/usecases/dotnet">Use cases</a>: a mail box with search, an on-screen keyboard, and the cosmic style.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/slide_puzzle/dotnet">Slide puzzle</a>: game logic in its own class, and spring animations from a timer.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/dnd-kanban/dotnet">Kanban board</a>: drag and drop that carries a C# record in DataTransfer.UserData.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/imagefilter/dotnet">Image filter</a>: filters on the pixels of an image, in plain C#.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/plotter/dotnet">Plotter</a>: a 3D surface plot rendered into pixels.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/maps/dotnet">Maps</a>: OpenStreetMap tiles that load as you pan and zoom.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/virtual_keyboard/dotnet">Virtual keyboard</a>: an on-screen keyboard that sends keys with DispatchEvent.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/system-tray/dotnet">System tray</a>: a tray icon and a window that edits it.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/runtime_key_bindings/dotnet">Runtime key bindings</a>: shortcuts that the user records, saved with Keys.ToParts.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/async-io/dotnet">Async I/O</a>: an async callback that awaits HttpClient.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/demos/launcher/dotnet">Launcher</a>: lists the built C# samples and starts them.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/dotnet-viewer">Viewer</a>: shows any .slint file with the Compiler API, optionally with live reload.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/lols">LOLs per second</a>: a port of the <a href="https://github.com/jonathanpeppers/lols">LOLs per second</a> performance test, on the desktop and Android.
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/memory/dotnet">Memory game</a>: models, records, callbacks, and a timer.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo/dotnet">Todo</a>: sorting and filtering with the model adapters, and a confirmation before closing.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo-mvc/dotnet">Todo MVC</a>: controllers, repositories, and adapters for the globals of the UI.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/7guis/dotnet">7GUIs</a>: a flight booker, CRUD with a filtered list, a circle drawer with undo, and a spreadsheet.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/gallery/dotnet">Widgets gallery</a>: every standard widget, a sortable table, and bundled translations.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/printerdemo/dotnet">Printer demo</a>: globals, a progress timer, and switching between English and French.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/energy-monitor/dotnet">Energy monitor</a>: live weather from Open-Meteo, timers, and a kiosk mode.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/weather-demo/dotnet">Weather demo</a>: forecasts and a location search with HttpClient, and a forecast graph.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/home-automation/dotnet">Home automation</a>: a large touch UI with a clock.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/usecases/dotnet">Use cases</a>: a mail box with search, an on-screen keyboard, and the cosmic style.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/slide_puzzle/dotnet">Slide puzzle</a>: game logic in its own class, and spring animations from a timer.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/dnd-kanban/dotnet">Kanban board</a>: drag and drop that carries a C# record in DataTransfer.UserData.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/imagefilter/dotnet">Image filter</a>: filters on the pixels of an image, in plain C#.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/plotter/dotnet">Plotter</a>: a 3D surface plot rendered into pixels.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/maps/dotnet">Maps</a>: OpenStreetMap tiles that load as you pan and zoom.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/virtual_keyboard/dotnet">Virtual keyboard</a>: an on-screen keyboard that sends keys with DispatchEvent.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/system-tray/dotnet">System tray</a>: a tray icon and a window that edits it.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/runtime_key_bindings/dotnet">Runtime key bindings</a>: shortcuts that the user records, saved with Keys.ToParts.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/async-io/dotnet">Async I/O</a>: an async callback that awaits HttpClient.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/demos/launcher/dotnet">Launcher</a>: lists the built C# samples and starts them.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/dotnet-viewer">Viewer</a>: shows any .slint file with the Compiler API, optionally with live reload.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/lols">LOLs per second</a>: a port of the <a href="https://github.com/jonathanpeppers/lols">LOLs per second</a> performance test, on the desktop and Android.
     Compare it with Java, .NET for Android, MAUI, and Flutter on your own phone with the <a href="https://github.com/yurkinh/lols/tree/slint#comparing-on-your-own-phone">comparison script</a>.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/opengl_underlay/dotnet">OpenGL underlay</a> and
-    <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/opengl_texture/dotnet">OpenGL texture</a>:
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/opengl_underlay/dotnet">OpenGL underlay</a> and
+    <a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/opengl_texture/dotnet">OpenGL texture</a>:
     drawing with OpenGL below the scene and into a texture, see <a href="#opengl">Drawing With OpenGL</a>.</li>
   <li><a href="https://github.com/yurkinh/Microcharts/tree/slint/Sources/Microcharts.Samples.Slint">Microcharts gallery</a>: charts drawn with SkiaSharp into Slint images, on the desktop, Android, and iOS, see <a href="#charts">Charts</a>.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo/dotnet-android">Todo for Android</a>: the todo example in a <code>SlintActivity</code>, sharing its logic with the desktop version.</li>
-  <li><a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo/dotnet-browser">Todo</a> and
-    <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/gallery/dotnet-browser">gallery</a> for the browser:
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo/dotnet-android">Todo for Android</a>: the todo example in a <code>SlintActivity</code>, sharing its logic with the desktop version.</li>
+  <li><a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo/dotnet-browser">Todo</a> and
+    <a href="https://github.com/yurkinh/slint/tree/dotnet/main/examples/gallery/dotnet-browser">gallery</a> for the browser:
     the same logic as on the desktop, with <code>RunAsync</code>; the gallery has its bundled translations, see <a href="#web">Web</a>.</li>
   <li><a href="https://github.com/yurkinh/DrawnUi.Maui/tree/slint/src/Slint">DrawnUI for Slint</a>: DrawnUI's SkiaSharp controls in a Slint window,
     with a gallery and Pong, in a fork of DrawnUI.</li>
@@ -1197,9 +1197,9 @@ dotnet pack Slint -c Release -o ../../out/packages -p:Version=1.19.0-local.1 \
 
 <h2 id="releases">Releases</h2>
 <p>
-  <a href="https://github.com/yurkinh/slint/blob/dotnet_bindings/api/dotnet/WHATS_NEW.md">What's New</a> lists the changes in each preview.
+  <a href="https://github.com/yurkinh/slint/blob/dotnet/main/api/dotnet/WHATS_NEW.md">What's New</a> lists the changes in each preview.
   The packages on nuget.org: <a href="https://www.nuget.org/packages/yurkinh.slint.net">yurkinh.slint.net</a>.
-  The source is in the <a href="https://github.com/yurkinh/slint/tree/dotnet_bindings/api/dotnet"><code>dotnet_bindings</code> branch</a>.
+  The source is in the <a href="https://github.com/yurkinh/slint/tree/dotnet/main/api/dotnet"><code>dotnet/main</code> branch</a>.
 </p>
 
 <footer>
