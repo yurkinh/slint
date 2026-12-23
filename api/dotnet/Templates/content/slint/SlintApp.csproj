@@ -3,7 +3,7 @@
   <!-- WinExe: Windows opens no console window for the app, and drops what it writes to the console. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 <!--#if (style != "default" && !markup) -->

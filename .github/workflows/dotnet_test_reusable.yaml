@@ -36,7 +36,7 @@ jobs:
                   key: x-dotnet-v0
             - uses: actions/setup-dotnet@v5
               with:
-                  dotnet-version: 10.0.401
+                  dotnet-version: 11.0.100
             - name: Build the native library and slint-compiler
               run: cargo build -p slint-dotnet --features testing -p slint-compiler
             - name: Check the formatting
@@ -62,7 +62,7 @@ jobs:
                   # linuxkms opens the DRM device and the input devices, which needs root without a seat manager.
                   sudo env "PATH=$PATH" "DOTNET_ROOT=$DOTNET_ROOT" SLINT_BACKEND=linuxkms-software \
                       SLINT_DEBUG_PERFORMANCE=console,refresh_full_speed \
-                      timeout 10 examples/todo/dotnet/bin/Debug/net10.0/Todo > linuxkms.log 2>&1 || [ $? = 124 ]
+                      timeout 10 examples/todo/dotnet/bin/Debug/net11.0/Todo > linuxkms.log 2>&1 || [ $? = 124 ]
                   cat linuxkms.log
                   if grep -qE 'panicked|Unhandled exception|Error' linuxkms.log; then
                       echo "::error::The todo example failed on linuxkms"

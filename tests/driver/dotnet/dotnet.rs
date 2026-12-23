@@ -278,7 +278,7 @@ fn build_batch() -> Batch {
             r#"<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <!-- Slint.csproj makes Slint.Testing visible to this assembly. -->
     <AssemblyName>Slint.TestDriver</AssemblyName>
     <Nullable>enable</Nullable>
@@ -335,7 +335,7 @@ fn build_batch() -> Batch {
         }
     }
 
-    Batch { failures, runner: dir.join("bin/Debug/net10.0/Slint.TestDriver.dll") }
+    Batch { failures, runner: dir.join("bin/Debug/net11.0/Slint.TestDriver.dll") }
 }
 
 /// Escapes `text` for an attribute of an MSBuild item, which expands `%`, `$`, `@`, and `;`.

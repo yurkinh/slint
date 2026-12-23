@@ -13,7 +13,7 @@
   <!-- The Android target needs the .NET Android workload, so it's built only with SlintAndroid=true. -->
   <PropertyGroup Condition="'$(SlintAndroid)' == 'true'">
     <TargetFramework></TargetFramework>
-    <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
     <SupportedOSPlatformVersion Condition="'$(TargetPlatformIdentifier)' == 'android'">26</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' != 'android'">
