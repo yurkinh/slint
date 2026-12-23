@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 
 # The checks of what the fork adds to the .NET bindings of dotnet/core:
-# the samples, Slint.Markup's examples, the Mapsui control, the templates, and the browser.
+# the samples, Slint.Markup's examples, the Mapsui control, the Microcharts views, the templates, and the browser.
 # ci.yaml and dotnet_test_reusable.yaml are the same as on dotnet/core, so that merging it stays simple.
 
 name: .NET Fork
@@ -56,6 +56,8 @@ jobs:
                   dotnet build examples/mapsui/dotnet-markup
                   # Embedding must also work for an app without .slint files.
                   dotnet build examples/mapsui/dotnet-markup -p:SlintEmbedFiles=true
+            - name: Test the Microcharts views
+              run: dotnet run --project examples/microcharts/Microcharts.Slint.Tests
 
     templates:
         name: ".NET Templates"

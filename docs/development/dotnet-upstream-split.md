@@ -81,7 +81,7 @@ Everything else, which the fork builds, tests, and publishes as `yurkinh.slint.n
 - The browser: `internal/backends/emscripten`, `browser.rs`, `RunAsync`, `BrowserTest`, `scripts/build_dotnet_browser.sh`, and `run_in_chrome.mjs`.
 - Hot reload: live preview in the generator, `Slint.targets`, and `ComponentInstance`.
 - MVVM: `ViewModelBinding`, `ObservableCollectionModel`, and `Slint.SourceGenerator`.
-- `Slint.Markup`, Mapsui, DrawnUI, and Microcharts.
+- `Slint.Markup`, DrawnUI, and the packages for Mapsui and Microcharts.
 - The templates, the 27 sample ports, `examples/dotnet-viewer`, and `examples/dotnet.slnx`.
 - `publish_nuget_package.yaml`, `Slint.Compiler`, and `WHATS_NEW.md`.
 - The `csharp` blocks of `tests/cases`.

@@ -1,0 +1,38 @@
+<!-- Copyright © SixtyFPS GmbH <info@slint.dev> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- cSpell: ignore yurkinh -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <SlintEdition>1.20</SlintEdition>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MicrochartsGallery</RootNamespace>
+    <ApplicationId>dev.slint.dotnet.microcharts</ApplicationId>
+    <ApplicationTitle>Microcharts on Slint</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- The ABIs that Slint has libraries for. -->
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Lets adb install the APK of a Debug build, which otherwise leaves the assemblies to Fast Deployment. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+  <ItemGroup>
+    <SlintFile Include="../dotnet/ui/gallery.slint" />
+    <SlintLibraryPath Include="microcharts" Path="../Microcharts.Slint/microcharts.slint" />
+    <Compile Include="../dotnet/ChartGallery.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Microcharts.Slint/Microcharts.Slint.csproj" />
+  </ItemGroup>
+  <!--
+    Outside this repository, use <PackageReference Include="yurkinh.slint.net" Version="..." /> instead of the two lines below.
+    In this repository, build with -p:SlintAndroid=true, after building slint-dotnet for Android, see docs/development/dotnet-bindings.md.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../../api/dotnet/Slint/Slint.csproj" />
+  </ItemGroup>
+  <Import Project="../../../api/dotnet/Slint/build/Slint.targets" />
+</Project>

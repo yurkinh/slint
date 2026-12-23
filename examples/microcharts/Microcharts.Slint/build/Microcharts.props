@@ -1,0 +1,8 @@
+<!-- Copyright © SixtyFPS GmbH <info@slint.dev> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Lets the .slint files of an app that references the package import { ChartView } from "@microcharts". -->
+<Project>
+  <ItemGroup>
+    <SlintLibraryPath Include="microcharts" Path="$(MSBuildThisFileDirectory)../slint/microcharts.slint" />
+  </ItemGroup>
+</Project>

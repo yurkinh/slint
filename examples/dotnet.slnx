@@ -33,6 +33,7 @@
   <Project Path="imagefilter/dotnet/ImageFilter.csproj" />
   <Project Path="plotter/dotnet/Plotter.csproj" />
   <Project Path="maps/dotnet/Maps.csproj" />
+  <Project Path="microcharts/dotnet/MicrochartsGallery.csproj" />
   <Project Path="dotnet-viewer/DotnetViewer.csproj" />
   <Project Path="../demos/launcher/dotnet/Launcher.csproj" />
   <Project Path="../demos/weather-demo/dotnet/WeatherDemo.csproj" />

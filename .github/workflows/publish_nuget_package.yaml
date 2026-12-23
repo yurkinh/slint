@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
 
 # Builds the Slint, Slint.Compiler, and Slint.Markup NuGet packages with the native binaries of every platform and the browser,
-# the templates package, and Slint.Mapsui, the map control of examples/mapsui,
+# the templates package, and Slint.Mapsui and Slint.Microcharts, the map control of examples/mapsui and the charts of examples/microcharts,
 # checks that projects, and apps from the templates, can build and run with them, and optionally publishes them to nuget.org.
 
 name: Build and publish the NuGet packages
@@ -178,8 +178,10 @@ jobs:
                               "-p:SlintPackageAuthors=${{ vars.SLINT_NUGET_AUTHORS || github.repository_owner }}"
                               -p:SlintPackageRepositoryUrl="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY")
                       # The README of the packages installs them by ID.
-                      sed -i -e "s/dotnet add package Slint /dotnet add package $SLINT_PACKAGE_ID /" -e "s/dotnet add package Slint.Markup/dotnet add package $SLINT_PACKAGE_ID.Markup/" README.md
+                      sed -i -e "s/dotnet add package Slint /dotnet add package $SLINT_PACKAGE_ID /" -e "s/dotnet add package Slint.Markup/dotnet add package $SLINT_PACKAGE_ID.Markup/" \
+                          -e "s/Slint\.Mapsui/$SLINT_PACKAGE_ID.Mapsui/g" -e "s/Slint\.Microcharts/$SLINT_PACKAGE_ID.Microcharts/g" README.md
                       sed -i -e "s/dotnet add package Slint.Mapsui/dotnet add package $SLINT_PACKAGE_ID.Mapsui/" -e "s/the package \`Slint.Markup\`/the package \`$SLINT_PACKAGE_ID.Markup\`/" ../../examples/mapsui/Mapsui.UI.Slint/README.md
+                      sed -i -e "s/dotnet add package Slint.Microcharts/dotnet add package $SLINT_PACKAGE_ID.Microcharts/" ../../examples/microcharts/Microcharts.Slint/README.md
                       { head -n 1 README.md
                         printf '\n> This is a community build of the Slint .NET bindings, not published by the Slint project.\n'
                         tail -n +2 README.md; } > README.community.md
@@ -192,6 +194,7 @@ jobs:
                   dotnet pack Slint.Markup -c Release -o "$GITHUB_WORKSPACE/packages" "${props[@]}" -p:SlintCompilerPath="$GITHUB_WORKSPACE/artifacts/compiler/linux-x64/slint-compiler"
                   dotnet pack Templates -c Release -o "$GITHUB_WORKSPACE/packages" "${props[@]}"
                   dotnet pack ../../examples/mapsui/Mapsui.UI.Slint -c Release -o "$GITHUB_WORKSPACE/packages" "${props[@]}"
+                  dotnet pack ../../examples/microcharts/Microcharts.Slint -c Release -o "$GITHUB_WORKSPACE/packages" "${props[@]}"
             - uses: actions/upload-artifact@v7
               with:
                   name: nuget-packages
@@ -319,6 +322,53 @@ jobs:
                               control.DrawNow();
                               System.Console.WriteLine($"frame {control.FrameSize}");
                               result = control.FrameSize.Width > 0 ? 0 : 1;
+                              Slint.EventLoop.Quit();
+                          });
+                          app.Show();
+                          Slint.EventLoop.Run();
+                          return result;
+                      }
+                  }
+                  EOF
+                  dotnet run
+            - name: Build and run a project with the Microcharts package
+              shell: bash
+              run: |
+                  compiler=$(ls packages/"$SLINT_PACKAGE_ID".Compiler.*.nupkg)
+                  version=${compiler#packages/"$SLINT_PACKAGE_ID".Compiler.}
+                  version=${version%.nupkg}
+                  mkdir chart && cd chart
+                  dotnet new console
+                  dotnet new nugetconfig
+                  dotnet nuget add source "$GITHUB_WORKSPACE/packages" --name local
+                  dotnet add package "$SLINT_PACKAGE_ID.Microcharts" --version "$version"
+                  mkdir ui
+                  printf 'import { ChartView } from "@microcharts";\nexport component App inherits Window { in-out property <image> chart; callback resized(length, length); preferred-width: 320px; preferred-height: 240px; ChartView { source: root.chart; resized(w, h) => { root.resized(w, h); } } }\n' > ui/app.slint
+                  sed -i.bak 's#</Project>#<ItemGroup><SlintFile Include="ui/app.slint" /></ItemGroup></Project>#' chart.csproj
+                  cat > Program.cs <<'EOF'
+                  using System.Linq;
+                  using Microcharts;
+                  using Microcharts.Slint;
+                  using SkiaSharp;
+
+                  static class Program
+                  {
+                      [System.STAThread]
+                      static int Main()
+                      {
+                          SlintTimer.Install();
+                          using var app = chart.App.Create();
+                          using var renderer = new ChartRenderer(app.Window, image => app.Chart = image)
+                          {
+                              Chart = new BarChart { IsAnimated = false, Entries = [new ChartEntry(1) { Color = SKColors.Red }] },
+                          };
+                          app.OnResized(renderer.Resize);
+                          var result = 1;
+                          Slint.Timer.SingleShot(System.TimeSpan.FromSeconds(2), () =>
+                          {
+                              var red = app.Chart.Width == 0 ? 0 : app.Chart.ToRgba8().Chunk(4).Count(p => p[0] == 255 && p[1] == 0);
+                              System.Console.WriteLine($"chart {app.Chart.Width}x{app.Chart.Height}, {red} red pixels");
+                              result = red > 0 ? 0 : 1;
                               Slint.EventLoop.Quit();
                           });
                           app.Show();

@@ -1,0 +1,41 @@
+<!-- Copyright © SixtyFPS GmbH <info@slint.dev> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- cSpell: ignore yurkinh -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <SlintEdition>1.20</SlintEdition>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MicrochartsGallery</RootNamespace>
+    <ApplicationId>dev.slint.dotnet.microcharts</ApplicationId>
+    <ApplicationTitle>Microcharts on Slint</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- The simulator on Apple Silicon; build with -r ios-arm64 for a device. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+  <!-- Hot reload on a device needs assemblies that the build doesn't modify, unlike with the default registrar. -->
+  <PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+    <Registrar>partial-static</Registrar>
+    <MtouchLink>None</MtouchLink>
+  </PropertyGroup>
+  <ItemGroup>
+    <SlintFile Include="../dotnet/ui/gallery.slint" />
+    <SlintLibraryPath Include="microcharts" Path="../Microcharts.Slint/microcharts.slint" />
+    <Compile Include="../dotnet/ChartGallery.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Microcharts.Slint/Microcharts.Slint.csproj" />
+  </ItemGroup>
+  <!--
+    Outside this repository, use <PackageReference Include="yurkinh.slint.net" Version="..." /> instead of the two lines below.
+    In this repository, run scripts/build_dotnet_ios.sh first, see docs/development/dotnet-bindings.md.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../../api/dotnet/Slint/Slint.csproj" />
+  </ItemGroup>
+  <Import Project="../../../api/dotnet/Slint/build/Slint.targets" />
+</Project>

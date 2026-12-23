@@ -1,0 +1,44 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: MIT
+
+import { ChartView } from "@microcharts";
+
+export component TestWindow inherits Window {
+    in-out property <image> chart;
+    in property <length> chart-width: 200px;
+    callback chart-resized(length, length);
+
+    width: 400px;
+    height: 300px;
+
+    ChartView {
+        x: 0;
+        y: 0;
+        width: root.chart-width;
+        height: 150px;
+        source: root.chart;
+        resized(width, height) => {
+            root.chart-resized(width, height);
+        }
+    }
+}
+
+export component LayoutWindow inherits Window {
+    in-out property <image> chart;
+    callback chart-resized(length, length);
+
+    width: 200px;
+    height: 300px;
+
+    VerticalLayout {
+        Rectangle {
+            vertical-stretch: 1;
+        }
+        ChartView {
+            source: root.chart;
+            resized(width, height) => {
+                root.chart-resized(width, height);
+            }
+        }
+    }
+}

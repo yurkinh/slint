@@ -17,7 +17,11 @@
 - Web: the download of `dotnet.native.wasm` is 4.4 MB with Brotli instead of 7.2 MB.
   Add `globalThis.Blazor ??= {};` to the script of your page, so that `dotnet watch` keeps the page's state.
 - `SlintEmbedFiles` works in an app without `.slint` files, such as one with only `Slint.Markup` pages.
-- `Slint.Mapsui` uses Mapsui 5.4.0-beta.3 and SkiaSharp 4.
+- Show charts with the new package `yurkinh.slint.net.Microcharts`:
+  the bar, line, point, donut, pie, radar, and gauge charts of Microcharts, in a `ChartView` of your `.slint` file.
+  See [Charts With Microcharts](README.md#charts-with-microcharts).
+- Show maps with the new package `yurkinh.slint.net.Mapsui`, on Mapsui 5.4.0-beta.3 and SkiaSharp 4.
+  See [Maps With Mapsui](README.md#maps-with-mapsui).
 - Pinch and rotate in the browser: each finger reaches Slint's touch handling,
   so `ScaleRotateGestureHandler` works there as on phones.
 - A pinch of two fingers zooms by the change of their distance; before, it zoomed in too far and out too little.

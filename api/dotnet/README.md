@@ -1,4 +1,4 @@
-<!-- cSpell: ignore Microcharts myapp mylib wwwroot xplat yurkinh -->
+<!-- cSpell: ignore Mapsui Microcharts myapp mylib wwwroot xplat yurkinh -->
 # Slint for .NET (Preview)
 
 [Slint](https://slint.dev/) is a UI toolkit that supports different programming languages.
@@ -177,14 +177,33 @@ The types map as follows:
 Create an `Image` from a file with `Image.Load`, from a file in memory with `Image.LoadFromData`,
 or from pixels that you computed with `Image.FromRgba8` and `Image.FromRgb8`.
 For pixels whose colors are already multiplied by their alpha, as SkiaSharp draws them, use `Image.FromPremultipliedRgba8`.
+`ToRgba8` returns the pixels.
 
 ### Charts With Microcharts
 
 [Microcharts](https://github.com/microcharts-dotnet/Microcharts) draws bar, line, point, donut, pie, radar, and gauge charts with SkiaSharp.
-Its `Microcharts.Slint`, in the `slint` branch of [the fork](https://github.com/yurkinh/Microcharts/tree/slint) until Microcharts takes it in,
-shows them in a Slint `Image` with a `ChartRenderer`, on the desktop, Android, and iOS.
-Its README has the code, and `Sources/Microcharts.Samples.Slint` a gallery; both need 1.19.0-preview.10 or later.
-`ToRgba8` returns the pixels.
+The package `Slint.Microcharts` shows them in a `ChartView` of your `.slint` file, on the desktop, Android, and iOS:
+
+```sh
+dotnet add package Slint.Microcharts
+```
+
+[Its README](https://github.com/yurkinh/slint/blob/dotnet/main/examples/microcharts/Microcharts.Slint/README.md) has the code,
+and `examples/microcharts` a gallery.
+
+### Maps With Mapsui
+
+[Mapsui](https://github.com/Mapsui/Mapsui) shows OpenStreetMap and other maps, with your own layers.
+The package `Slint.Mapsui` has a `MapsuiView` for your `.slint` file, on the desktop, Android, iOS, and in the browser:
+
+```sh
+dotnet add package Slint.Mapsui
+```
+
+[Its README](https://github.com/yurkinh/slint/blob/dotnet/main/examples/mapsui/Mapsui.UI.Slint/README.md) has the code,
+and `examples/mapsui` the samples.
+
+### Including the Files
 
 The build copies the `.slint` files to the output directory, and the generated code loads them at run time.
 Mark files that another `<SlintFile>` imports with `Generate="false"`:

@@ -1132,9 +1132,11 @@ Next:
         Stopping the desktop ends the app with an unhandled `SlintException` from the winit event loop.
         From the console afterwards, `linuxkms` takes the display again.
       - Not done yet: a kiosk service.
-- **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
-  `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
-  There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
+- **21.** Microcharts for Slint: `Microcharts.Slint` in `examples/microcharts`, MIT licensed, and the package `Slint.Microcharts`,
+  which depends on the published `Microcharts.Core`.
+  Microcharts takes no new UI frameworks, so it closed [the pull request](https://github.com/microcharts-dotnet/Microcharts/pull/388) on 2026-11-12,
+  and the fork maintains the package itself.
+  Phases 0 to 2 happened in a branch of yurkinh/Microcharts, which is gone; their paths below are from there.
   - What there is: `Microcharts.Core`, about 4,300 lines, draws eight chart types onto an `SKCanvas` with SkiaSharp,
     through `Chart.Draw(canvas, width, height)`:
     bar, line, point, donut, pie, radar, radial gauge, and half radial gauge, and legacy versions of the first three.
@@ -1177,12 +1179,16 @@ Next:
     which share the UI and `Gallery.cs`. It runs on macOS, the Pixel 9 emulator, and the iPhone simulator,
     where SkiaSharp's framework and Slint's framework sit side by side without a conflict.
     The fork's README has a Slint section with the code and screenshots.
-  - Phase 3, next: the pull request to [microcharts-dotnet/Microcharts](https://github.com/microcharts-dotnet/Microcharts),
-    now that 1.19.0-preview.10, which `Microcharts.Slint` needs for `Image.FromPremultipliedRgba8`, is on nuget.org.
-    Microcharts asks for an issue before a pull request, and for whoever adds a framework to support it.
-    It adds the projects to `Microcharts.slnx` and a `Microcharts.Slint` package to the publish workflow,
-    which depends on `yurkinh.slint.net`, until Slint.NET has an official package ID.
-  - Risks: on embedded Linux, SkiaSharp needs fontconfig and the fonts that the labels use.
+  - Phase 3, done on 2026-12-23: the code moved to `examples/microcharts`, with a gallery for the desktop, Android, and iOS,
+    and tests on the testing backend. The publish workflow packs it like the Mapsui control, and runs an app with the package.
+    - `ChartView` is imported with `import { ChartView } from "@microcharts"`.
+      It reports its size from a timer, since `init` runs before the app can set the callback,
+      so a view with a fixed size stayed empty.
+    - The published `Microcharts.Core` 3.1.0-preview.5 has .NET 11 builds,
+      and an Android app without MAUI starts with it on CoreCLR, unlike on Mono.
+    - The packages of Mapsui and Microcharts have no Android build and work in one Android app, with one SkiaSharp.
+    - On Linux, SkiaSharp's library without dependencies draws text with the system's fonts, checked on Debian 13.
+  - Risks: on embedded Linux, the labels need a font on the system.
     Native AOT on iOS links both Skias into one executable, which is untested.
 - **23.** DrawnUI for Slint, in the branch [`slint`](https://github.com/yurkinh/DrawnUi.Maui/tree/slint) of the fork yurkinh/DrawnUi.Maui, MIT licensed:
   `DrawnUi.Slint`, a host for DrawnUI next to its MAUI, Blazor, OpenTK, and WPF hosts, for a pull request to DrawnUI.
@@ -1203,7 +1209,7 @@ Next:
 - **28.** Mapsui for Slint: `Mapsui.UI.Slint`, a map control for Slint.NET next to Mapsui's controls for MAUI, Avalonia, WPF, WinUI, Uno, Eto,
   Windows Forms, Blazor, Android, iOS, and the browser, MIT licensed, about 5 weeks.
   Status: phases 0 to 5 done on 2026-11-10, on macOS, Android, iOS, and the browser, and checked on Windows the same day;
-  the decision with Mapsui's maintainers is left.
+  decided on 2026-12-23: the fork maintains the control and its package itself.
   [Mapsui](https://github.com/Mapsui/Mapsui) is a map component for .NET that draws with SkiaSharp,
   with tiles from OpenStreetMap and other servers, vector layers, styles, widgets, and NetTopologySuite geometries.
   - What there is, at 4bed0e7 of 2026-11-09, the 5.0 betas:
@@ -1319,7 +1325,7 @@ Next:
     - `examples/mapsui/dotnet-markup` shows a map below buttons for four cities, in UI written in C#.
       The map stays with the page's first instance, so a rebuild of the page, such as by hot reload of its structure, needs it attached again.
     - Not in the controls gallery of item 26, as the plan had it, since the gallery would then need Mapsui and SkiaSharp.
-  - Phase 5, done on 2026-11-10, except the decision: the package, `<SlintPackageId>.Mapsui`, so `yurkinh.slint.net.Mapsui`,
+  - Phase 5, done on 2026-11-10: the package, `<SlintPackageId>.Mapsui`, so `yurkinh.slint.net.Mapsui`,
     an ID outside Mapsui's own prefix, which its owners can reserve on nuget.org.
     - It depends on Slint's package of the same version, with its build files, so an app needs only this package,
       and on Mapsui's packages; MIT, with a README of its own.
@@ -1334,10 +1340,10 @@ Next:
       `publish_nuget_package.yaml` packs it with the other packages, and builds and runs an app with it on the three systems,
       which draws a frame; the step works locally.
       So the next release publishes it, as the other packages.
-    - The decision: [a draft of an issue](dotnet-mapsui-issue-draft.md) asks Mapsui's maintainers whether they want the control in their repository,
-      and reports what we found in Mapsui: the `shp` culture of the .NET 10 SDK, IDE0055 with its analyzers,
-      the rotation snapping, and the user agent on Android.
-      It waits for the fork's maintainer to post it.
+    - The fork maintains the package itself, decided on 2026-12-23.
+      [A draft of an issue](dotnet-mapsui-issue-draft.md) still reports what we found in Mapsui: the `shp` culture of the .NET 10 SDK,
+      IDE0055 with its analyzers, the rotation snapping, and the user agent on Android.
+      Its question whether Mapsui wants the control in its repository is obsolete.
   - Windows, on 2026-11-10, Windows 11 on x64, with check 6 of [the Windows checklist](dotnet-windows-testing.md):
     - The control's tests pass, 10 of 10.
     - `MAPSUI_BENCH=1` with the release build: panning and the wheel work.

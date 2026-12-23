@@ -190,7 +190,7 @@ In a script, stop the process `dotnet-watch.dll` too, which outlives its parent 
 - [ ] Windows: run [the checklist](dotnet-windows-testing.md) again.
 - [ ] Raspberry Pi 3: run checks 5 and 6 of [the checklist](dotnet-raspberry-pi-testing.md) again.
   .NET 11 compiles its ARM64 libraries for LSE, which the Cortex-A53 lacks, so apps without Native AOT may start more slowly.
-- [ ] Once a preview for .NET 11 is published, move the forks of Microcharts and DrawnUI to it.
+- [ ] Once a preview for .NET 11 is published, move the fork of DrawnUI to it.
 
 ## Done When
 
