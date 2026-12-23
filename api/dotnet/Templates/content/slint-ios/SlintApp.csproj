@@ -10,6 +10,7 @@
     <ApplicationTitle>SlintApp</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <SlintEdition>1.20</SlintEdition>
 <!--#if (style != "default") -->
     <SlintStyle>SLINT_STYLE</SlintStyle>
 <!--#endif -->

@@ -8,5 +8,12 @@ import { Tag } from "@tags/tag.slint";
 export component ImportPaths {
     badge := Badge {}
     tag := Tag {}
+    row := Rectangle {
+        for i in 1: Rectangle {
+            min-width: 10px;
+        }
+    }
+    // From edition 1.19, repeated children constrain their parent (#407).
+    out property <length> repeated-min-width: row.min-width;
     out property <string> text: badge.label + "/" + tag.label;
 }

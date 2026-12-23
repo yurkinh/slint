@@ -6,6 +6,9 @@
 - **Breaking:** Slint for .NET needs .NET 11, and no longer supports .NET 10.
   Install the .NET 11 SDK, and change `net10.0` to `net11.0` in your project files, with any suffix such as `-android`.
   On x64, .NET 11 needs a processor with x86-64-v2. iOS apps need Xcode 27.2.
+- Set `<SlintEdition>1.20</SlintEdition>` in your project file to use the language behavior of that Slint release,
+  or `Compiler.Edition` when you compile `.slint` code yourself.
+  New apps from the templates have it, so they no longer print "No edition is set".
 - Hot reload of C# code on phones: `dotnet watch` changes a running app in the Android emulator, the iOS simulator, and on an iPhone.
   Projects for the iPhone need two more properties, see [C# Code](README.md#c-code).
 - Android: set `LaunchMode = SlintActivity.LaunchMode` in the `[Activity]` attribute, as the templates do.

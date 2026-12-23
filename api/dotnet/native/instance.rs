@@ -337,7 +337,7 @@ pub unsafe extern "C" fn slint_dotnet_component_instance_set_global_callback(
 
 /// Compiles the component `component` of the file `path` and creates it,
 /// then reloads it whenever the file or the files it imports change, while the event loop runs.
-/// An empty `style` selects the default one.
+/// An empty `style` selects the default one, and 0 as `edition_major` no edition.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn slint_dotnet_live_component_new(
     path: Utf8Str,
@@ -351,6 +351,8 @@ pub unsafe extern "C" fn slint_dotnet_live_component_new(
     translation_domain: Utf8Str,
     bundled_translations_path: Utf8Str,
     default_translation_context: bool,
+    edition_major: u32,
+    edition_minor: u32,
 ) -> *mut DotnetInstance {
     guard(std::ptr::null_mut(), || {
         #[cfg(feature = "live-preview")]
@@ -395,6 +397,9 @@ pub unsafe extern "C" fn slint_dotnet_live_component_new(
                 if let Some(style) = style {
                     compiler.set_style(style);
                 }
+                if edition_major != 0 {
+                    compiler.set_edition((edition_major, edition_minor));
+                }
                 compiler
             };
             let live = LiveReloadingComponent::new(compiler_factory, path, Some(component))
@@ -408,6 +413,7 @@ pub unsafe extern "C" fn slint_dotnet_live_component_new(
             let _ = (path, component, style, include_paths, include_count);
             let _ = (library_names, library_paths, library_count);
             let _ = (translation_domain, bundled_translations_path, default_translation_context);
+            let _ = (edition_major, edition_minor);
             Err("This native library was built without the live-preview feature".into())
         }
     })

@@ -204,6 +204,10 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport(Library)]
     [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool slint_dotnet_compiler_set_edition(CompilerHandle compiler, uint major, uint minor);
+
+    [LibraryImport(Library)]
+    [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool slint_dotnet_compiler_set_translation_domain(CompilerHandle compiler, Utf8Str domain);
 
     [LibraryImport(Library)]
@@ -339,7 +343,9 @@ internal static unsafe partial class NativeMethods
         nuint libraryCount,
         Utf8Str translationDomain,
         Utf8Str bundledTranslationsPath,
-        [MarshalAs(UnmanagedType.U1)] bool defaultTranslationContext);
+        [MarshalAs(UnmanagedType.U1)] bool defaultTranslationContext,
+        uint editionMajor,
+        uint editionMinor);
 
     // translations.rs
 

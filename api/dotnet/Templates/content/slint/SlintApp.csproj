@@ -6,6 +6,9 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+<!--#if (!markup) -->
+    <SlintEdition>1.20</SlintEdition>
+<!--#endif -->
 <!--#if (style != "default" && !markup) -->
     <SlintStyle>SLINT_STYLE</SlintStyle>
 <!--#endif -->

@@ -84,6 +84,9 @@ jobs:
                   [ ! -e Two/Two.iOS ] && ! grep -q iOS Two/Two.slnx || { echo "::error::slint-xplat created the iOS project without --platforms ios"; exit 1; }
                   [ -e Mvvm/MainViewModel.cs ] && [ ! -e Desktop/MainViewModel.cs ] || { echo "::error::slint created MainViewModel.cs without --mvvm, or not with it"; exit 1; }
                   grep -q 'app.Bind(new MainViewModel())' Mvvm/Program.cs && ! grep -q '#if' Mvvm/Program.cs || { echo "::error::slint --mvvm left Program.cs unbound"; exit 1; }
+                  for project in Desktop/Desktop.csproj Mvvm/Mvvm.csproj Android/Android.csproj IOSApp/IOSApp.csproj XPlat/Directory.Build.props; do
+                      grep -q '<SlintEdition>' "$project" || { echo "::error::$project sets no edition"; exit 1; }
+                  done
                   grep -q '<SlintStyle>fluent</SlintStyle>' Two/Directory.Build.props || { echo "::error::slint-xplat ignored --style"; exit 1; }
                   grep -q '<ApplicationId>com.example.two</ApplicationId>' Two/Two.Android/Two.Android.csproj || { echo "::error::slint-xplat ignored --app-id"; exit 1; }
 

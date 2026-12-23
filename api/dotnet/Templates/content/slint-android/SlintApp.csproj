@@ -12,6 +12,7 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <!-- The ABIs that Slint has libraries for: devices, and emulators on x86_64. -->
     <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <SlintEdition>1.20</SlintEdition>
 <!--#if (style != "default") -->
     <SlintStyle>SLINT_STYLE</SlintStyle>
 <!--#endif -->

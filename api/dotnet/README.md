@@ -198,6 +198,9 @@ Set these properties to change the generated code:
 
 - `SlintNamespace`: the namespace, instead of the root namespace.
 - `SlintStyle`: the widget style, such as `fluent` or `cupertino`.
+- `SlintEdition`: the [edition](https://snapshots.slint.dev/master/docs/slint/guide/language/concepts/editions/), such as `1.20`:
+  the Slint release whose language behavior your app uses.
+  The templates set it. Without it, your app keeps the behavior of Slint 1.18, and Slint prints a message about that.
 - `SlintCopyToOutput`: `false` to load the `.slint` files from the project directory instead of copying them.
 - `SlintEmbedFiles`: `true` to embed the `.slint` files in the assembly instead of copying them, see [Publishing](#publishing).
   It's on by default on Android and iOS.
@@ -215,7 +218,7 @@ To use a [project file](https://snapshots.slint.dev/master/docs/slint/guide/tool
 
 The build generates the classes of the project's main file, and copies the project file and the `.slint` files under the directory.
 The application then compiles with the edition and the paths of `ui/slint-project.json`, at build and at run time.
-`SlintIncludePaths` and `<SlintLibraryPath>` don't apply to a project, since its project file has its own paths.
+`SlintEdition`, `SlintIncludePaths`, and `<SlintLibraryPath>` don't apply to a project, since its project file has them.
 
 For imports from a library, such as `import { Button } from "@mylib/button.slint"`, add a library path:
 

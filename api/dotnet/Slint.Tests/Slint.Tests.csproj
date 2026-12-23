@@ -34,6 +34,7 @@
     <SlintLibraryPath Include="tags" Path="ui/lib/" />
   </ItemGroup>
   <PropertyGroup>
+    <SlintEdition>1.19</SlintEdition>
     <SlintIncludePaths>ui/include</SlintIncludePaths>
     <SlintTranslationDomain>greeting</SlintTranslationDomain>
     <SlintBundledTranslations>translations</SlintBundledTranslations>

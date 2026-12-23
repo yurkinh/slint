@@ -37,6 +37,25 @@ public sealed unsafe class Compiler : IDisposable
         }
     }
 
+    /// <summary>
+    /// The <see href="https://slint.dev/docs/slint/guide/language/concepts/editions/">edition</see> whose language behavior to use,
+    /// such as <c>new(1, 20)</c>; <c>null</c> until set, which leaves it to the project file.
+    /// </summary>
+    /// <remarks>
+    /// This wins over the edition of the project file.
+    /// If the edition is older than 1.18 or newer than this version of Slint, compilation fails.
+    /// </remarks>
+    [DisallowNull]
+    public Version? Edition
+    {
+        get;
+        set
+        {
+            NativeError.Check(NativeMethods.slint_dotnet_compiler_set_edition(_handle, (uint)value.Major, (uint)value.Minor));
+            field = value;
+        }
+    }
+
     /// <summary>The gettext domain for <c>@tr()</c> translations.</summary>
     [DisallowNull]
     public string? TranslationDomain

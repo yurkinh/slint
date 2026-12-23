@@ -24,6 +24,8 @@
                         then to the repository build, then to slint-compiler on PATH
     SlintNamespace      the namespace of the generated code; defaults to RootNamespace
     SlintStyle          the widget style, such as fluent
+    SlintEdition        the Slint release whose language behavior to use, such as 1.20;
+                        for SlintFile items only, since a SlintProject has the edition of its project file
     SlintIncludePaths   directories that imports search, separated by semicolons; relative to the project;
                         for SlintFile items only, since a SlintProject has the paths of its project file
     SlintTranslationDomain              the gettext domain of the @tr() strings
@@ -179,10 +181,11 @@
       <_SlintOptions Condition="'$(SlintTranslationDomain)' != ''">$(_SlintOptions) --translation-domain &quot;$(SlintTranslationDomain)&quot;</_SlintOptions>
       <_SlintOptions Condition="'$(SlintBundledTranslations)' != ''">$(_SlintOptions) --bundle-translations &quot;$([System.IO.Path]::GetFullPath('$(SlintBundledTranslations)', '$(MSBuildProjectDirectory)'))&quot;</_SlintOptions>
       <_SlintOptions Condition="'$(SlintNoDefaultTranslationContext)' == 'true'">$(_SlintOptions) --no-default-translation-context</_SlintOptions>
-      <!-- A project file sets its own paths, and paths on the command line would replace them. -->
-      <_SlintPathOptions />
-      <_SlintPathOptions Condition="'@(_SlintIncludePath)' != ''">$(_SlintPathOptions) @(_SlintIncludePath->'-I &quot;%(FullPath)&quot;', ' ')</_SlintPathOptions>
-      <_SlintPathOptions Condition="'@(SlintLibraryPath)' != ''">$(_SlintPathOptions) @(SlintLibraryPath->'-L &quot;%(Identity)=%(Path)&quot;', ' ')</_SlintPathOptions>
+      <!-- A project file sets its own paths and edition, and the command line would replace them. -->
+      <_SlintFileOptions />
+      <_SlintFileOptions Condition="'$(SlintEdition)' != ''">$(_SlintFileOptions) --edition &quot;$(SlintEdition)&quot;</_SlintFileOptions>
+      <_SlintFileOptions Condition="'@(_SlintIncludePath)' != ''">$(_SlintFileOptions) @(_SlintIncludePath->'-I &quot;%(FullPath)&quot;', ' ')</_SlintFileOptions>
+      <_SlintFileOptions Condition="'@(SlintLibraryPath)' != ''">$(_SlintFileOptions) @(SlintLibraryPath->'-L &quot;%(Identity)=%(Path)&quot;', ' ')</_SlintFileOptions>
       <_SlintOptionsFile>$(_SlintGeneratedDir)options.txt</_SlintOptionsFile>
     </PropertyGroup>
     <ItemGroup>
@@ -193,7 +196,7 @@
     </ItemGroup>
     <ItemGroup>
       <_SlintGenerate Condition="'%(_SlintGenerate.IsProject)' != 'true'">
-        <PathOptions>$(_SlintPathOptions)</PathOptions>
+        <PathOptions>$(_SlintFileOptions)</PathOptions>
       </_SlintGenerate>
       <_SlintGenerate Condition="'$(SlintPrecompile)' == 'true' and '%(_SlintGenerate.LiveOption)' == '' and '%(_SlintGenerate.MarkupOption)' == ''">
         <UnitFile>%(GeneratedFile).unit</UnitFile>
@@ -205,7 +208,7 @@
              Condition="'$(_SlintLiveAllowed)' != 'true' and ('$(SlintLivePreview)' == 'true' or '@(SlintFile->WithMetadataValue('LivePreview', 'true'))' != '' or '@(SlintProject->WithMetadataValue('LivePreview', 'true'))' != '')" />
     <!-- Changing an option, such as with -p:SlintLivePreview=true, changes no other input, so this file is one. -->
     <MakeDir Directories="$(_SlintGeneratedDir)" />
-    <WriteLinesToFile File="$(_SlintOptionsFile)" Lines="$(SlintCompilerPath)$(_SlintOptions)$(_SlintPathOptions);@(_SlintGenerate->'%(Identity)%(LiveOption)%(UnitOption)%(MarkupOption)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_SlintOptionsFile)" Lines="$(SlintCompilerPath)$(_SlintOptions)$(_SlintFileOptions);@(_SlintGenerate->'%(Identity)%(LiveOption)%(UnitOption)%(MarkupOption)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
   <!-- The files that the last build imported, such as from a library path, are inputs too. -->

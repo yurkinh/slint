@@ -46,7 +46,8 @@ public sealed unsafe class ComponentInstance : IDisposable
         IReadOnlyDictionary<string, string>? libraryPaths = null,
         string? translationDomain = null,
         string? bundledTranslationsPath = null,
-        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName)
+        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName,
+        Version? edition = null)
     {
         EventLoop.CheckApartment();
         using var pathStr = new PinnedUtf8(Path.GetFullPath(path));
@@ -74,7 +75,9 @@ public sealed unsafe class ComponentInstance : IDisposable
                 (nuint)libraries.Length,
                 domainStr.Str,
                 bundledStr.Str,
-                defaultTranslationContext == DefaultTranslationContext.ComponentName);
+                defaultTranslationContext == DefaultTranslationContext.ComponentName,
+                (uint)(edition?.Major ?? 0),
+                (uint)(edition?.Minor ?? 0));
         }
         if (!NativeError.Check(handle))
         {

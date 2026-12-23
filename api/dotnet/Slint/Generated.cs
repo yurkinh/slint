@@ -237,7 +237,8 @@ public static class GeneratedApi
         IReadOnlyDictionary<string, string>? libraryPaths = null,
         string? translationDomain = null,
         string? bundledTranslationsPath = null,
-        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName)
+        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName,
+        Version? edition = null)
     {
         _ = BaseDirectory;
         if (s_embeddedFiles != null)
@@ -264,6 +265,10 @@ public static class GeneratedApi
         if (style != null)
         {
             compiler.Style = style;
+        }
+        if (edition != null)
+        {
+            compiler.Edition = edition;
         }
         if (includePaths is { Count: > 0 })
         {
@@ -315,7 +320,8 @@ public static class GeneratedApi
         IReadOnlyDictionary<string, string>? libraryPaths = null,
         string? translationDomain = null,
         string? bundledTranslationsPath = null,
-        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName)
+        DefaultTranslationContext defaultTranslationContext = DefaultTranslationContext.ComponentName,
+        Version? edition = null)
     {
         using var definition = Check(result, generatedFile, name, component, globals);
         if (!ComponentInstance.LiveReloadAvailable)
@@ -324,7 +330,7 @@ public static class GeneratedApi
             return definition.Create();
         }
         return ComponentInstance.CreateLive(
-            path, name, style, includePaths, libraryPaths, translationDomain, bundledTranslationsPath, defaultTranslationContext);
+            path, name, style, includePaths, libraryPaths, translationDomain, bundledTranslationsPath, defaultTranslationContext, edition);
     }
 
     private static ComponentDefinition Check(
