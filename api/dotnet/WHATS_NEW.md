@@ -3,6 +3,18 @@
 
 ## Next Preview
 
+- **Breaking:** Slint for .NET needs .NET 11, and no longer supports .NET 10.
+  Install the .NET 11 SDK, and change `net10.0` to `net11.0` in your project files, with any suffix such as `-android`.
+  On x64, .NET 11 needs a processor with x86-64-v2. iOS apps need Xcode 27.2.
+- Hot reload of C# code on phones: `dotnet watch` changes a running app in the Android emulator, the iOS simulator, and on an iPhone.
+  Projects for the iPhone need two more properties, see [C# Code](README.md#c-code).
+- Android: set `LaunchMode = SlintActivity.LaunchMode` in the `[Activity]` attribute, as the templates do.
+  Without it, an app that `dotnet run` started crashes when you open it from its icon.
+- Android: a changed `Slint.Markup` page no longer closes the app.
+- Web: the download of `dotnet.native.wasm` is 4.4 MB with Brotli instead of 7.2 MB.
+  Add `globalThis.Blazor ??= {};` to the script of your page, so that `dotnet watch` keeps the page's state.
+- `SlintEmbedFiles` works in an app without `.slint` files, such as one with only `Slint.Markup` pages.
+- `Slint.Mapsui` uses Mapsui 5.4.0-beta.3 and SkiaSharp 4.
 - Pinch and rotate in the browser: each finger reaches Slint's touch handling,
   so `ScaleRotateGestureHandler` works there as on phones.
 - A pinch of two fingers zooms by the change of their distance; before, it zoomed in too far and out too little.

@@ -173,16 +173,17 @@ In a script, stop the process `dotnet-watch.dll` too, which outlives its parent 
 ## Phase 5: CI, Packages, and Documentation
 
 - [x] Set SDK 11.0.100 and the `net11.0` paths in the four workflows.
-- [ ] Move the iOS jobs of `ci.yaml` and `publish_nuget_package.yaml` to the runner `xcode-27`.
+- [x] Move the iOS jobs of `ci.yaml` and `publish_nuget_package.yaml` to the runner `xcode-27`.
   Select Xcode 27.2, since the runner defaults to 27.1, and install the workload set `11.0.100.1`.
   [An open issue](https://github.com/actions/runner-images/issues/15553) reports very high load with a booted simulator there.
-- [ ] Update the comments in the workflows about newer SDKs.
+- [x] Update the comments in the workflows about newer SDKs.
 - [ ] Generate an app from every template, and build and start it from local packages.
-- [ ] Update `api/dotnet/README.md`, with the SDK, the x64 minimum, and what Phase 4 proves about hot reload.
-- [ ] Update [the plan](dotnet-bindings.md) and the Windows and Raspberry Pi checklists where they name .NET 10.
+- [x] Update `api/dotnet/README.md`, with the SDK, the x64 minimum, and what Phase 4 proves about hot reload.
+- [x] Update [the plan](dotnet-bindings.md) and the Windows and Raspberry Pi checklists where they name .NET 10.
   Leave dated results as they are.
-- [ ] Add the change to `api/dotnet/WHATS_NEW.md`, as a breaking change.
+- [x] Add the change to `api/dotnet/WHATS_NEW.md`, as a breaking change.
 - [ ] Run the publish workflow as a dry run.
+- [ ] Publish the .NET 11 version of the website, and the approved articles, with the first preview for .NET 11.
 
 ## Phase 6: Hardware and Other Repositories
 

@@ -228,7 +228,7 @@ then runs each case in its own process, which creates every exported component a
 It then runs the ```` ```csharp ```` blocks in comment, which use `Assert` from MSTest,
 and `Slint.Testing` to simulate clicks, keys, and time.
 A generated class keeps the untyped `ComponentInstance` in `Instance`, which `Slint.Testing` takes.
-It needs the .NET 10 SDK.
+It needs the .NET 11 SDK.
 
 ```
 cargo test --manifest-path tests/Cargo.toml -p test-driver-dotnet

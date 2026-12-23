@@ -2,7 +2,7 @@
 # Slint for .NET (Preview)
 
 [Slint](https://slint.dev/) is a UI toolkit that supports different programming languages.
-Slint for .NET is the integration with C# and .NET 10.
+Slint for .NET is the integration with C# and .NET 11.
 
 **Warning**
 Slint for .NET is a preview: its APIs may still change.
@@ -19,8 +19,9 @@ It's community documentation, not affiliated with SixtyFPS GmbH.
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - macOS, Linux, or Windows, on x64 or arm64, [embedded Linux](#embedded-linux) without a desktop, [Android](#android-preview) on arm64 and x86_64, or [iOS](#ios-preview)
+- On x64, a processor with x86-64-v2, which .NET 11 requires: most since 2009
 
 ## Quick Start
 
@@ -843,12 +844,12 @@ Slint runs on iOS 15 and later with Skia on Metal, tested in the iPhone simulato
 From 1.19.0-preview.10, the package has the library for iOS,
 and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app with the steps below already done.
 
-1. Install the .NET iOS workload, and create a project for `net10.0-ios` with your `.slint` file:
+1. Install the .NET iOS workload, which needs Xcode 27.2, and create a project for `net11.0-ios` with your `.slint` file:
 
    ```xml
    <Project Sdk="Microsoft.NET.Sdk">
      <PropertyGroup>
-       <TargetFramework>net10.0-ios</TargetFramework>
+       <TargetFramework>net11.0-ios</TargetFramework>
        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
        <OutputType>Exe</OutputType>
        <ApplicationId>com.example.myapp</ApplicationId>
@@ -917,7 +918,7 @@ and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app w
   Read the file back after `Create`, as [the todo example](https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Program.cs) does.
 - Native AOT works on devices: set `<PublishAot>true</PublishAot>` in the project file, not with `-p:`,
   which would also apply it to the Slint libraries, and run `dotnet publish -c Release -r ios-arm64`.
-  Builds for the simulator keep using Mono.
+  Other builds use CoreCLR.
 
 ## Web (Preview)
 
@@ -932,7 +933,7 @@ From 1.19.0-preview.11, the package has the library for the browser.
    ```xml
    <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
      <PropertyGroup>
-       <TargetFramework>net10.0</TargetFramework>
+       <TargetFramework>net11.0</TargetFramework>
        <OutputType>Exe</OutputType>
      </PropertyGroup>
      <ItemGroup>

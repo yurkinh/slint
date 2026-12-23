@@ -18,7 +18,7 @@ The .NET bindings follow the same shape as the Python and Node.js bindings:
 | Typed code generator | `generator/python.rs` | `generator/typescript.rs` | `generator/csharp.rs` |
 | `tests/cases` driver | `tests/driver/python` | `tests/driver/nodejs` | `tests/driver/dotnet` |
 
-The managed library targets `net10.0` and is AOT-compatible.
+The managed library targets `net11.0` and is AOT-compatible.
 
 The bindings don't reuse `internal/interpreter/ffi.rs`.
 That module exposes C++ layouts such as `SharedString` and `StructOpaque`,
@@ -338,7 +338,7 @@ With units, nothing else connects to the window server first, as the compiler's 
 MSBuild gives a runtime path with the separator of the platform, such as `ui\generated.slint` on Windows,
 and so does the name of a unit's resource.
 
-`api/dotnet/global.json` pins the .NET SDK to 10.0.401, accepting newer patches of its feature band locally,
+`api/dotnet/global.json` pins the .NET SDK to 11.0.100, accepting newer patches of its feature band locally,
 and the workflows install exactly that version.
 The day a new SDK appears in the release list, its download can still fail, which broke every .NET job once.
 
@@ -382,7 +382,7 @@ With `SlintEmbedFiles=false`, `Slint.targets` adds only the files of `SlintFile`
 at the paths that the generated code loads, and their runtime paths stay relative even with `SlintCopyToOutput=false`.
 `SlintActivity` then extracts them to its files directory and sets `GeneratedApi.BaseDirectory`.
 
-The `net10.0-android` build of `Slint.csproj` needs the .NET Android workload, so it's only built with `SlintAndroid=true`,
+The `net11.0-android` build of `Slint.csproj` needs the .NET Android workload, so it's only built with `SlintAndroid=true`,
 in `obj/android` and `bin/android`.
 Build the native library with the NDK, for `aarch64-linux-android` on devices and Apple Silicon emulators,
 and `x86_64-linux-android` for other emulators.
@@ -398,7 +398,7 @@ export CXX_aarch64_linux_android=$BIN/aarch64-linux-android26-clang++
 export AR_aarch64_linux_android=$BIN/llvm-ar
 cargo build --release -p slint-dotnet --target aarch64-linux-android
 dotnet build examples/todo/dotnet-android -p:SlintAndroid=true
-scripts/dotnet_android_smoke_test.sh examples/todo/dotnet-android/bin/Debug/net10.0-android/dev.slint.dotnet.todo-Signed.apk dev.slint.dotnet.todo
+scripts/dotnet_android_smoke_test.sh examples/todo/dotnet-android/bin/Debug/net11.0-android/dev.slint.dotnet.todo-Signed.apk dev.slint.dotnet.todo
 ```
 
 Apps that reference `Slint.csproj` get the release builds from `target/<triple>/release`,
@@ -419,7 +419,7 @@ An iOS app embeds `slint-dotnet` as a dynamic framework, like SkiaSharp and the 
   with the winit backend and Skia only, as `slint_dotnet.framework`, and combines them into `target/ios/slint_dotnet.xcframework`.
 - A static library would be 216 MB for the two, since it keeps all the code of Rust's standard library and Skia,
   and stripping it breaks the link; the frameworks, already linked and stripped, are 43 MB, 21 MB in a package.
-- For a `net10.0-ios` app, `Slint.targets` adds it as a `NativeReference` of kind `Framework`,
+- For a `net11.0-ios` app, `Slint.targets` adds it as a `NativeReference` of kind `Framework`,
   from `ios/` in the package, outside `runtimes/` so that NuGet doesn't treat it as native assets.
 - `NativeLibraryResolver` loads `@rpath/slint_dotnet.framework/slint_dotnet` on iOS, so `Slint.dll` needs no iOS build.
 - The assembly embeds the `.slint` files, as on Android.
@@ -429,12 +429,12 @@ An iOS app embeds `slint-dotnet` as a dynamic framework, like SkiaSharp and the 
 ```sh
 scripts/build_dotnet_ios.sh
 dotnet build examples/todo/dotnet-ios -t:Run
-scripts/dotnet_ios_smoke_test.sh examples/todo/dotnet-ios/bin/Debug/net10.0-ios/iossimulator-arm64/TodoIOS.app dev.slint.dotnet.todo
+scripts/dotnet_ios_smoke_test.sh examples/todo/dotnet-ios/bin/Debug/net11.0-ios/iossimulator-arm64/TodoIOS.app dev.slint.dotnet.todo
 ```
 
 The ".NET iOS" job of CI builds the library for both targets and the todo example, and starts it in an iPhone simulator with the smoke test script.
-Each .NET for iOS requires one Xcode version, so CI installs the workload set `10.0.401`, whose .NET for iOS 26.5 takes the runner's default Xcode 26.6;
-newer sets require Xcode 27, which the runner lacks.
+Each .NET for iOS requires one Xcode version, so CI installs the workload set `11.0.100.1`, whose .NET for iOS 27.2 takes Xcode 27.2,
+and selects that Xcode on the runner `xcode-27`, whose default is 27.1.
 
 ## Roadmap
 
