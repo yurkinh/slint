@@ -85,9 +85,8 @@
     <_SlintBrowserLibrary>$([System.IO.Path]::GetFullPath('$(_SlintBrowserLibrary)'))</_SlintBrowserLibrary>
     <_SlintEmscriptenJs>$([System.IO.Path]::GetFullPath('$(_SlintEmscriptenJs)'))</_SlintEmscriptenJs>
     <WasmBuildNative>true</WasmBuildNative>
-    <!-- Its DWARF pass enables fewer WebAssembly features than Rust's standard library uses. -->
-    <WasmNativeStrip>false</WasmNativeStrip>
-    <EmccExtraLDFlags>$(EmccExtraLDFlags) --js-library &quot;$(_SlintEmscriptenJs)&quot; -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1</EmccExtraLDFlags>
+    <!-- Rust's standard library has the legacy exception instructions, and .NET's runtime the new ones; browsers reject a module with both. -->
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) --js-library &quot;$(_SlintEmscriptenJs)&quot; -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1 -sBINARYEN_EXTRA_PASSES=--translate-to-exnref</EmccExtraLDFlags>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(_SlintBrowser)' == 'true'">

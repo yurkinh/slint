@@ -99,7 +99,6 @@ jobs:
             - uses: ./.github/actions/setup-rust
               with:
                   target: wasm32-unknown-emscripten
-                  components: llvm-tools
                   key: x-dotnet-browser-v0
             - name: Build slint-compiler, and the native library for the browser
               run: |

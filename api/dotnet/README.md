@@ -979,7 +979,7 @@ Limits:
 - One window, which renders into the canvas.
 - Slint draws text with the Inter font, which it embeds; it can't use the browser's fonts,
   so scripts that Inter lacks, such as Japanese, show no glyphs.
-- The download: `dotnet.native.wasm` is about 7 MB with Brotli, which web servers usually serve compressed.
+- The download: `dotnet.native.wasm` is about 4.5 MB with Brotli, which web servers usually serve compressed.
 - A path with a space in it doesn't work for the `.slint` files and images.
 - To use the software renderer instead of WebGL, set `SLINT_BACKEND` before .NET starts:
   `await dotnet.withEnvironmentVariable("SLINT_BACKEND", "emscripten-software").run();`

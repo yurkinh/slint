@@ -121,7 +121,6 @@ jobs:
             - uses: ./.github/actions/setup-rust
               with:
                   target: wasm32-unknown-emscripten
-                  components: llvm-tools
                   key: dotnet-browser
             - name: Build the library
               run: |
