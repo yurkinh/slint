@@ -39,9 +39,9 @@
     <NoWarn>$(NoWarn);CS1591;IDE0005;IDE0055</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mapsui.Rendering.Skia" Version="5.2.0-beta.1" />
-    <PackageReference Include="Mapsui.Tiling" Version="5.2.0-beta.1" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <PackageReference Include="Mapsui.Rendering.Skia" Version="5.4.0-beta.3" />
+    <PackageReference Include="Mapsui.Tiling" Version="5.4.0-beta.3" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.1" />
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
