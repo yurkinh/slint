@@ -430,15 +430,18 @@ jobs:
 
     test_ios_package:
         needs: pack
-        runs-on: macos-26
+        runs-on: xcode-27
+        timeout-minutes: 60
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-dotnet@v5
               with:
                   dotnet-version: 11.0.100
-            # The workload set with the .NET for iOS that the runner's Xcode supports, see the ".NET iOS" job of ci.yaml.
+            # The Xcode that the .NET for iOS of the workload set requires, see the ".NET iOS" job of ci.yaml.
+            - name: Select Xcode 27.2
+              run: sudo xcode-select -s /Applications/Xcode_27.2.app
             - name: Install the .NET iOS workload
-              run: dotnet workload install ios --version 10.0.401
+              run: dotnet workload install ios --version 11.0.100.1
             - uses: actions/download-artifact@v8
               with:
                   name: nuget-packages

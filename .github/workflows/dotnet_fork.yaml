@@ -107,7 +107,7 @@ jobs:
             - uses: actions/setup-dotnet@v5
               with:
                   dotnet-version: 11.0.100
-            # The runner also has a newer SDK, whose wasm-tools workload doesn't build for net11.0.
+            # The runner can have a newer SDK, which would need its own workload.
             - name: Select the SDK that api/dotnet pins in every directory
               run: cp api/dotnet/global.json global.json
             - name: Install the .NET WebAssembly workload

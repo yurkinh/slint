@@ -308,12 +308,17 @@ jobs:
     dotnet_ios:
         if: ${{ inputs.full || contains(fromJSON(inputs.changes), 'api_dotnet') }}
         name: ".NET iOS"
-        runs-on: macos-26
+        runs-on: xcode-27
+        # A booted simulator can overload this runner, see https://github.com/actions/runner-images/issues/15553.
+        timeout-minutes: 60
         env:
             DOTNET_CLI_TELEMETRY_OPTOUT: 1
             DOTNET_NOLOGO: 1
         steps:
             - uses: actions/checkout@v7
+            # Each .NET for iOS requires one Xcode: the workload set 11.0.100.1 has .NET for iOS 27.2, and the runner's default is 27.1.
+            - name: Select Xcode 27.2
+              run: sudo xcode-select -s /Applications/Xcode_27.2.app
             - uses: ./.github/actions/setup-rust
               with:
                   target: "aarch64-apple-ios aarch64-apple-ios-sim"
@@ -326,12 +331,9 @@ jobs:
             - uses: actions/setup-dotnet@v5
               with:
                   dotnet-version: 11.0.100
-            # Each .NET for iOS requires one Xcode: the workload set 10.0.401 has .NET for iOS 26.5,
-            # which requires the runner's default Xcode 26.6, while newer sets require Xcode 27.
-            # The runner also has a newer SDK, so these run where api/dotnet/global.json selects 10.0.401.
             - name: Install the .NET iOS workload
               working-directory: api/dotnet
-              run: dotnet workload install ios --version 10.0.401
+              run: dotnet workload install ios --version 11.0.100.1
             - name: Build the todo example for the iOS simulator
               working-directory: api/dotnet
               run: dotnet build ../../examples/todo/dotnet-ios/TodoIOS.csproj
