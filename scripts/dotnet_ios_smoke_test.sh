@@ -17,7 +17,10 @@ executable=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$app/Info.p
 
 device=$(xcrun simctl list devices available -j |
     python3 -c 'import json, sys; print(next(d["udid"] for r in json.load(sys.stdin)["devices"].values() for d in r if d["name"].startswith("iPhone")))')
-xcrun simctl boot "$device" 2> /dev/null || true
+# A simulator that keeps running can overload a CI runner, so shut down the one that this script boots.
+if xcrun simctl boot "$device" 2> /dev/null; then
+    trap 'xcrun simctl shutdown "$device" || true' EXIT
+fi
 xcrun simctl bootstatus "$device" -b > /dev/null
 
 xcrun simctl terminate "$device" "$bundle_id" 2> /dev/null || true

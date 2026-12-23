@@ -552,9 +552,9 @@ jobs:
                   dotnet nuget add source "$GITHUB_WORKSPACE/packages" --name local
                   dotnet new slint-ios -o IOSApp --app-id dev.slint.dotnet.templatetest --no-restore
                   dotnet build IOSApp -r iossimulator-arm64
-                  "$GITHUB_WORKSPACE/scripts/dotnet_ios_smoke_test.sh" IOSApp/bin/Debug/net11.0-ios/iossimulator-arm64/IOSApp.app dev.slint.dotnet.templatetest 30
                   dotnet new slint-xplat -o XPlat --platforms ios --no-restore
                   dotnet build XPlat/XPlat.slnx
+                  "$GITHUB_WORKSPACE/scripts/dotnet_ios_smoke_test.sh" IOSApp/bin/Debug/net11.0-ios/iossimulator-arm64/IOSApp.app dev.slint.dotnet.templatetest 30
 
     test_browser_package:
         needs: pack
