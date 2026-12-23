@@ -6,7 +6,8 @@ using Slint.Android;
 
 namespace Todo;
 
-[Activity(Label = "Slint Todo", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+[Activity(Label = "Slint Todo", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+    LaunchMode = SlintActivity.LaunchMode)]
 [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
 public class MainActivity : SlintActivity
 {

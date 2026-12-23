@@ -8,7 +8,8 @@ namespace Lols;
 
 // Pick the mode with: adb shell am start -n dev.slint.dotnet.lols/lols.MainActivity --es mode elements
 [Activity(Name = "lols.MainActivity", Label = "LOLs per second", MainLauncher = true, Exported = true,
-    ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+    ConfigurationChanges = SlintActivity.ConfigurationChanges,
+    LaunchMode = SlintActivity.LaunchMode)]
 [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
 public class MainActivity : SlintActivity
 {
