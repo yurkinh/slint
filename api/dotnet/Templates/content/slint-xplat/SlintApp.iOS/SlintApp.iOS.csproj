@@ -10,6 +10,12 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
   </PropertyGroup>
 
+  <!-- Hot reload on a device needs assemblies that the build doesn't modify, unlike with the default registrar. -->
+  <PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+    <Registrar>partial-static</Registrar>
+    <MtouchLink>None</MtouchLink>
+  </PropertyGroup>
+
   <!-- Release: `dotnet publish -c Release -r ios-arm64` builds the app for devices with Native AOT. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PublishAot>true</PublishAot>

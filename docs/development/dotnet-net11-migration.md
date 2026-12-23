@@ -57,8 +57,9 @@ They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
 - [ ] Android: compare the startup time and the APK size with .NET 10.
 - [x] iOS: build `todo` and `lols` with Xcode 27.2, and run the smoke test with `todo` in a simulator.
   The simulator can't run Skia on wgpu 31, so the test uses the software renderer.
-- [ ] iOS: run `todo` on the iPhone 13, with CoreCLR and with Native AOT.
-  Its free provisioning profile expired on 2026-12-18, so renew it in Xcode first.
+- [ ] iOS: run `todo` on the iPhone 13 in Release, with CoreCLR and with Native AOT.
+  Debug builds run, see [hot reload](#phase-4-hot-reload-on-android-and-ios).
+  The free provisioning profile is valid until 2026-12-30.
 
 ## Phase 4: Hot Reload on Android and iOS
 
@@ -70,7 +71,7 @@ With .NET 10, `dotnet watch` started an Android app, but its agent never connect
 - On iOS, the build copies the agent to a device and forwards the port with `mlaunch`,
   and [a deadlock at startup](https://github.com/dotnet/sdk/pull/54023) is fixed.
 
-It works with Slint in the Android emulator and the iOS simulator, on 2026-12-23. The iPhone is next.
+It works with Slint in the Android emulator, the iOS simulator, and on an iPhone 13, on 2026-12-23.
 
 ### Checks
 
@@ -79,17 +80,18 @@ If the control fails, the problem is in .NET: record the version and the upstrea
 
 | Check | Android emulator | iOS simulator | iPhone 13 |
 |---|---|---|---|
-| H0. The control app applies a C# change | Passed | Passed | |
-| H1. `todo` starts under `dotnet watch`, and the agent connects | Passed | Passed | |
-| H2. A change in a callback's body applies without a restart | Passed | Passed | |
-| H3. The to-do list keeps its items after the change | Passed | Passed | |
-| H4. Five changes in a row apply | Passed | Passed | |
-| H5. A change that can't apply restarts the app, or says why | Passed, restarts | Passed, restarts | |
-| H6. Ctrl+R restarts the app, and the next change applies | Passed | Passed | |
-| H7. The app still applies changes after going to the background and back | Passed, after a fix | Passed | |
-| H8. A change to a page of `Slint.Markup` renders the window again | Passed, after a fix | Passed, after a fix | |
+| H0. The control app applies a C# change | Passed | Passed | Passed |
+| H1. `todo` starts under `dotnet watch`, and the agent connects | Passed | Passed | Passed |
+| H2. A change in a callback's body applies without a restart | Passed | Passed | Passed |
+| H3. The to-do list keeps its items after the change | Passed | Passed | Passed |
+| H4. Five changes in a row apply | Passed | Passed | Passed |
+| H5. A change that can't apply restarts the app, or says why | Passed, restarts | Passed, restarts | Passed, restarts |
+| H6. Ctrl+R restarts the app, and the next change applies | Passed | Passed | Passed |
+| H7. The app still applies changes after going to the background and back | Passed, after a fix | Passed | Passed |
+| H8. A change to a page of `Slint.Markup` renders the window again | Passed, after a fix | Passed, after a fix | Passed |
 
 The first change of `todo` took 0.5 s in the simulator, and later ones 0.02 to 0.1 s; later ones on Android took about 0.15 s.
+On the iPhone, a change showed within about a second.
 
 The checks found three bugs of ours, all fixed:
 
@@ -133,10 +135,14 @@ In a script, stop the process `dotnet-watch.dll` too, which outlives its parent 
   `dotnet watch` of SDK 11.0.100 then reads the WebSocket key of the simulator build, even with a device selected.
   The fix, [dotnet/sdk#56723](https://github.com/dotnet/sdk/pull/56723), is only in `main`;
   its backport to 11.0.2xx, [#57234](https://github.com/dotnet/sdk/pull/57234), was open on 2026-12-23.
-  The command above passes `-r ios-arm64` to avoid it; H1 on the iPhone shows whether that is enough.
+  The command above passes `-r ios-arm64` to avoid it, which is enough on the iPhone.
+  A project without a default needs it too: otherwise the build is for the simulator, and the launch fails with the error MT1207.
 - **The registrar on an iPhone.** Hot Reload needs assemblies that the build doesn't modify.
-  If the build stops with an error about the registrar, set `Registrar=partial-static` and `MtouchLink=None` for Debug builds.
-  If `todo` needs them, so do the templates and the README.
+  With the default registrar, `trimmable-static`, the launch stops with an error that asks for `Registrar=partial-static`.
+  That one alone doesn't link, not even for a plain `dotnet new ios` app: it needs `MtouchLink=None` too.
+  The samples and templates set both for Debug builds with `-r ios-arm64`.
+- **A renewed profile on an iPhone.** The first launch after renewing the free provisioning profile failed with
+  "its profile has not been explicitly trusted by the user"; a later launch worked.
 - **`EmbedAssembliesIntoApk`.** The Android samples set it, so that `adb` can install the APK.
   Hot reload works with it; it's untested with Slint without it.
 - **`SlintAndroid=true`.** `dotnet watch` must build and evaluate with it, so set it in the environment.

@@ -16,6 +16,11 @@
     <!-- The simulator on Apple Silicon; build with -r ios-arm64 for a device. -->
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">iossimulator-arm64</RuntimeIdentifier>
   </PropertyGroup>
+  <!-- Hot reload on a device needs assemblies that the build doesn't modify, unlike with the default registrar. -->
+  <PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+    <Registrar>partial-static</Registrar>
+    <MtouchLink>None</MtouchLink>
+  </PropertyGroup>
   <ItemGroup>
     <SlintFile Include="../ui/lols.slint" />
     <Compile Include="../dotnet/LolsBenchmark.cs" />

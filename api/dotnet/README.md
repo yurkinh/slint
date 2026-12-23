@@ -638,8 +638,16 @@ Use it in one of these ways:
 A handler you passed to an `On…` method runs the new code from its next call,
 because Slint keeps calling the same delegate.
 
-`dotnet watch` also works with the Android emulator and the iOS simulator.
+`dotnet watch` also works with the Android emulator, the iOS simulator, and an iPhone.
 Run it in the app's project directory, and pick the device with `--device`, such as `dotnet watch --device emulator-5554`.
+For an iPhone, add `-r ios-arm64`, and turn off what modifies the app's assemblies, as the templates do:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+  <Registrar>partial-static</Registrar>
+  <MtouchLink>None</MtouchLink>
+</PropertyGroup>
+```
 
 ### Both at Once
 

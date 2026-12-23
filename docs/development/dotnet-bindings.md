@@ -1038,7 +1038,7 @@ Next:
       and `SlintPause`, `SlintResume`, and `SlintLowMemory` report the other events.
       The bytes go through a buffer that C# fills with `slint_dotnet_android_state_set`, so that neither side frees the other's memory.
       `examples/todo/dotnet-android` keeps its list this way, like the Rust version.
-    - C# hot reload works in the Android emulator and the iOS simulator with .NET 11, whose `dotnet watch` has a transport for mobile,
+    - C# hot reload works in the Android emulator, the iOS simulator, and on an iPhone with .NET 11, whose `dotnet watch` has a transport for mobile,
       see [phase 4 of the migration](dotnet-net11-migration.md#phase-4-hot-reload-on-android-and-ios) of item 29.
       With .NET 10, `dotnet watch` deploys and starts an app, but its Hot Reload agent never connects back,
       for a plain `dotnet new android` app as much as for a Slint one, so C# changes don't apply.
@@ -1366,8 +1366,8 @@ Next:
 - **29.** .NET 11, as the only version that the bindings support, on the branch `dotnet/feature-net11`,
   with [a plan of its own](dotnet-net11-migration.md).
   - In progress since 2026-12-23: the projects target `net11.0`, and the tests, the test driver, and the examples pass on macOS.
-  - C# hot reload, which didn't work with .NET 10, works in the Android emulator and the iOS simulator.
-  - Next: hot reload on an iPhone, the browser with Emscripten 6.0.2, and CI.
+  - C# hot reload, which didn't work with .NET 10, works in the Android emulator, the iOS simulator, and on an iPhone 13.
+  - Next: the browser with Emscripten 6.0.2, and CI.
   - `dotnet/main` stays on .NET 10 until the migration is finished.
 
 ## Live Reload
