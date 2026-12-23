@@ -54,6 +54,8 @@ jobs:
                   dotnet run --project examples/mapsui/Mapsui.UI.Slint.Tests
                   dotnet build examples/mapsui/dotnet
                   dotnet build examples/mapsui/dotnet-markup
+                  # Embedding must also work for an app without .slint files.
+                  dotnet build examples/mapsui/dotnet-markup -p:SlintEmbedFiles=true
 
     templates:
         name: ".NET Templates"

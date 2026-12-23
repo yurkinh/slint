@@ -140,7 +140,7 @@
     <AssignTargetPath Files="@(SlintFile->'%(FullPath)')" RootFolder="$(MSBuildProjectDirectory)">
       <Output TaskParameter="AssignedFiles" ItemName="_SlintAssigned" />
     </AssignTargetPath>
-    <ItemGroup>
+    <ItemGroup Condition="'@(_SlintAssigned)' != ''">
       <_SlintGenerate Include="@(_SlintAssigned)" Condition="'%(_SlintAssigned.Generate)' != 'false'">
         <GeneratedFile>$(_SlintGeneratedDir)%(_SlintAssigned.TargetPath).g.cs</GeneratedFile>
         <RuntimePath>%(_SlintAssigned.TargetPath)</RuntimePath>
@@ -279,7 +279,7 @@
     so then GeneratedApi also needs the project directory.
   -->
   <Target Name="_SlintEmbeddedResources" BeforeTargets="PrepareResources" DependsOnTargets="SlintGenerate"
-          Condition="'$(_SlintEmbed)' == 'true'">
+          Condition="'$(_SlintEmbed)' == 'true' and '@(SlintFile)@(SlintProject)' != ''">
     <ReadLinesFromFile File="%(_SlintGenerate.DependencyFile)">
       <Output TaskParameter="Lines" ItemName="_SlintDependencyLine" />
     </ReadLinesFromFile>
