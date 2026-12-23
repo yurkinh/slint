@@ -638,8 +638,8 @@ Use it in one of these ways:
 A handler you passed to an `On…` method runs the new code from its next call,
 because Slint keeps calling the same delegate.
 
-On Android, `dotnet watch` deploys and starts the app with .NET 10, but doesn't apply C# changes,
-for any .NET Android app and not only Slint ones.
+`dotnet watch` also works with the Android emulator and the iOS simulator.
+Run it in the app's project directory, and pick the device with `--device`, such as `dotnet watch --device emulator-5554`.
 
 ### Both at Once
 
@@ -780,7 +780,8 @@ To set up the project yourself:
 
    namespace MyApp;
 
-   [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+   [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+       LaunchMode = SlintActivity.LaunchMode)]
    [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
    public class MainActivity : SlintActivity
    {

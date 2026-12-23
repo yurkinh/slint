@@ -32,9 +32,9 @@ They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
 
 - [x] Set `net11.0` in every project, the test driver, and the smoke test, and pin SDK 11.0.100.
 - [x] Run `Slint.Tests` on macOS: 140 passed and 1 skipped, which only runs on Windows, on 2026-12-23.
-- [ ] Run the test driver over `tests/cases`; all 1009 cases passed on .NET 10.
-- [ ] Build `examples/dotnet.slnx`, check its formatting, and run the smoke test.
-- [ ] Run the tests of the Mapsui control, and build its samples.
+- [x] Run the test driver over `tests/cases`: all 1018 cases passed on 2026-12-23.
+- [x] Build `examples/dotnet.slnx`, check its formatting, and run the smoke test: 37 of 37 projects kept running.
+- [x] Run the tests of the Mapsui control, and build its samples: 10 of 10 tests passed.
 - [ ] Publish `lols` with Native AOT, and an app as a single file, and start both.
 - [ ] Compare the startup time and memory of `lols` with .NET 10.
 
@@ -52,10 +52,10 @@ They already require Android 8.0 (API 26) and iOS 15, which .NET 11 supports.
 
 ## Phase 3: Android and iOS
 
-- [ ] Android: build `todo` and `lols`, and run the smoke test on the `Pixel_9` emulator.
+- [x] Android: build `todo`, `lols`, and Mapsui, and run the smoke test with `todo` on the `Pixel_9` emulator.
 - [ ] Android: check that `SlintActivity` saves and restores its state on CoreCLR, and that callbacks arrive on the Slint thread.
 - [ ] Android: compare the startup time and the APK size with .NET 10.
-- [ ] iOS: build `todo` and `lols` with Xcode 27.2, and run the smoke test in a simulator.
+- [x] iOS: build `todo` and `lols` with Xcode 27.2, and run the smoke test with `todo` in a simulator.
   The simulator can't run Skia on wgpu 31, so the test uses the software renderer.
 - [ ] iOS: run `todo` on the iPhone 13, with CoreCLR and with Native AOT.
   Its free provisioning profile expired on 2026-12-18, so renew it in Xcode first.
@@ -70,7 +70,7 @@ With .NET 10, `dotnet watch` started an Android app, but its agent never connect
 - On iOS, the build copies the agent to a device and forwards the port with `mlaunch`,
   and [a deadlock at startup](https://github.com/dotnet/sdk/pull/54023) is fixed.
 
-These are statements of the release notes and the SDK's targets; none is verified with Slint yet.
+It works with Slint in the Android emulator and the iOS simulator, on 2026-12-23. The iPhone is next.
 
 ### Checks
 
@@ -79,15 +79,26 @@ If the control fails, the problem is in .NET: record the version and the upstrea
 
 | Check | Android emulator | iOS simulator | iPhone 13 |
 |---|---|---|---|
-| H0. The control app applies a C# change | | | |
-| H1. `todo` starts under `dotnet watch`, and the agent connects | | | |
-| H2. A change in a callback's body applies without a restart | | | |
-| H3. The to-do list keeps its items after the change | | | |
-| H4. Five changes in a row apply | | | |
-| H5. A change that can't apply restarts the app, or says why | | | |
-| H6. Ctrl+R restarts the app, and the next change applies | | | |
-| H7. The app still applies changes after going to the background and back | | | |
-| H8. A change to a page of `Slint.Markup` renders the window again | | | |
+| H0. The control app applies a C# change | Passed | Passed | |
+| H1. `todo` starts under `dotnet watch`, and the agent connects | Passed | Passed | |
+| H2. A change in a callback's body applies without a restart | Passed | Passed | |
+| H3. The to-do list keeps its items after the change | Passed | Passed | |
+| H4. Five changes in a row apply | Passed | Passed | |
+| H5. A change that can't apply restarts the app, or says why | Passed, restarts | Passed, restarts | |
+| H6. Ctrl+R restarts the app, and the next change applies | Passed | Passed | |
+| H7. The app still applies changes after going to the background and back | Passed, after a fix | Passed | |
+| H8. A change to a page of `Slint.Markup` renders the window again | Passed, after a fix | Passed, after a fix | |
+
+The first change of `todo` took 0.5 s in the simulator, and later ones 0.02 to 0.1 s; later ones on Android took about 0.15 s.
+
+The checks found three bugs of ours, all fixed:
+
+- On Android, opening the app from its icon after `dotnet run` or `dotnet watch` created a second activity, and Slint panicked.
+  The activity now sets `LaunchMode = SlintActivity.LaunchMode`, as do the samples and templates.
+- On Android, a new version of a `Slint.Markup` page closed the app:
+  both instances share the activity's window, so hiding the old one ended the event loop.
+- An app without `.slint` files, such as one with only `Slint.Markup` pages, didn't build when it embeds its files,
+  which is the default on Android, iOS, and in the browser.
 
 For H2, change what adding an item does in `examples/todo/dotnet/TodoLogic.cs`.
 The process must stay the same, so compare its ID before and after.
@@ -103,16 +114,21 @@ adb shell pidof dev.slint.dotnet.todo
 iOS, with the framework from [iOS](dotnet-bindings.md#ios):
 
 ```sh
-dotnet watch --project examples/todo/dotnet-ios --device <simulator UDID>
-dotnet watch --project examples/todo/dotnet-ios -r ios-arm64 --device <iPhone UDID>
+cd examples/todo/dotnet-ios
+dotnet watch --device <simulator UDID> -e SLINT_BACKEND=winit-skia-software
+dotnet watch -r ios-arm64 --device <iPhone UDID>
 ```
 
+Run it in the project's directory: with `--project` from elsewhere, the launch fails with the error MT0069.
+The simulator needs the software renderer.
+
 Add `--verbose` if the agent doesn't connect.
+In a script, stop the process `dotnet-watch.dll` too, which outlives its parent and keeps deploying.
 
 ### Risks With Slint
 
 - **The entry point.** Slint owns the event loop: `Run` never returns on iOS, and `android_main` calls the C# code on its own thread.
-  The agent starts before `Main`, so H1 shows whether it survives both.
+  The agent starts before `Main`, and works with both.
 - **The runtime identifier on an iPhone.** `TodoIOS.csproj` defaults to `iossimulator-arm64`.
   `dotnet watch` of SDK 11.0.100 then reads the WebSocket key of the simulator build, even with a device selected.
   The fix, [dotnet/sdk#56723](https://github.com/dotnet/sdk/pull/56723), is only in `main`;
@@ -122,7 +138,7 @@ Add `--verbose` if the agent doesn't connect.
   If the build stops with an error about the registrar, set `Registrar=partial-static` and `MtouchLink=None` for Debug builds.
   If `todo` needs them, so do the templates and the README.
 - **`EmbedAssembliesIntoApk`.** The Android samples set it, so that `adb` can install the APK.
-  Check H1 with and without it.
+  Hot reload works with it; it's untested with Slint without it.
 - **`SlintAndroid=true`.** `dotnet watch` must build and evaluate with it, so set it in the environment.
 
 ### `.slint` Files on a Device
@@ -130,10 +146,10 @@ Add `--verbose` if the agent doesn't connect.
 `dotnet watch` applies only C# changes.
 `.slint` files need their own design, since the app loads them from its package:
 `Slint.targets` turns off `SlintLivePreview` on both platforms, with the warning `SLINT002`.
-Start it only after H2 passes.
 
-- [ ] Check what a changed `.slint` file does under `dotnet watch`.
-  The build turns it into generated C# code and a compiled unit, so a restart is the likely result.
+- [x] Check what a changed `.slint` file does under `dotnet watch`: nothing, without a message.
+  As a `Watch` item, the file is noticed, but `dotnet watch` answers "No managed code changes to apply" and doesn't rebuild.
+- [ ] Check that Ctrl+R rebuilds the app with the changed file.
 - [ ] Choose between two designs: copying changed files to the device, where `LiveReloadingComponent` watches them,
   or sending them over a connection of our own.
 - [ ] Prototype the chosen one in the Android emulator and the iOS simulator.
