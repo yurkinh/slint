@@ -237,7 +237,7 @@ jobs:
         uses: ./.github/workflows/dotnet_test_reusable.yaml
         with:
           name: ".NET macOS"
-          os: "macos-15"
+          os: "xcode-27"
     dotnet_test_windows:
         if: ${{ inputs.full || contains(fromJSON(inputs.changes), 'api_dotnet') }}
         uses: ./.github/workflows/dotnet_test_reusable.yaml
@@ -316,9 +316,7 @@ jobs:
             DOTNET_NOLOGO: 1
         steps:
             - uses: actions/checkout@v7
-            # Each .NET for iOS requires one Xcode: the workload set 11.0.100.1 has .NET for iOS 27.2, and the runner's default is 27.1.
-            - name: Select Xcode 27.2
-              run: sudo xcode-select -s /Applications/Xcode_27.2.app
+            - uses: ./.github/actions/select-xcode-27
             - uses: ./.github/actions/setup-rust
               with:
                   target: "aarch64-apple-ios aarch64-apple-ios-sim"

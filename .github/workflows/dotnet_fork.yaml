@@ -29,10 +29,11 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                os: [ubuntu-22.04, macos-15, windows-2022]
+                os: [ubuntu-22.04, xcode-27, windows-2022]
         runs-on: ${{ matrix.os }}
         steps:
             - uses: actions/checkout@v7
+            - uses: ./.github/actions/select-xcode-27
             - uses: ./.github/actions/install-linux-dependencies
             - uses: ./.github/actions/setup-rust
               with:

@@ -1,0 +1,14 @@
+# Copyright © SixtyFPS GmbH <info@slint.dev>
+# SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+name: Select Xcode for .NET 11
+description: >
+    Selects Xcode 27.2 on the runner xcode-27, whose default is 27.1, and does nothing on other systems.
+    Each .NET for iOS requires one Xcode, and the workload set 11.0.100.1 has .NET for iOS 27.2.
+
+runs:
+    using: composite
+    steps:
+        - if: runner.os == 'macOS'
+          shell: bash
+          run: sudo xcode-select -s /Applications/Xcode_27.2.app

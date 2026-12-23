@@ -330,7 +330,7 @@ A version bump of `master` conflicts in `Cargo.toml`, where `i-slint-backend-ems
 and `scripts/upgrade_version.sh` also bumps `api/dotnet/Directory.Build.props`.
 When `master` ports the test cases, it doesn't update their `csharp` blocks,
 such as `assign_equal_model`, which now calls `do()` in `init`, so its block reads `test` instead.
-The .NET jobs run on `macos-15`, since GitHub retired `macos-14` and cancels its jobs before they start.
+The .NET jobs for macOS and iOS run on `xcode-27` with Xcode 27.2, which `.github/actions/select-xcode-27` selects.
 The smoke test of the samples runs them with the testing backend, which creates no `NSApplication`,
 so `SystemTrayIcon` opens the shared application before it uses the status bar,
 which otherwise fails `CGSConnectionByID` on the runner, which has no window server session.

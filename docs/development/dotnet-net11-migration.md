@@ -173,7 +173,8 @@ In a script, stop the process `dotnet-watch.dll` too, which outlives its parent 
 ## Phase 5: CI, Packages, and Documentation
 
 - [x] Set SDK 11.0.100 and the `net11.0` paths in the four workflows.
-- [x] Move the iOS jobs of `ci.yaml` and `publish_nuget_package.yaml` to the runner `xcode-27`.
+- [x] Move the iOS jobs of `ci.yaml` and `publish_nuget_package.yaml` to the runner `xcode-27`,
+  and since 2026-12-23 the .NET jobs for macOS and the release binaries too.
   Select Xcode 27.2, since the runner defaults to 27.1, and install the workload set `11.0.100.1`.
   [An open issue](https://github.com/actions/runner-images/issues/15553) reports very high load with a booted simulator there.
 - [x] Update the comments in the workflows about newer SDKs.

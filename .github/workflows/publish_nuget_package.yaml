@@ -37,8 +37,8 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - { runner: macos-15, rid: osx-arm64, target: aarch64-apple-darwin }
-                    - { runner: macos-15, rid: osx-x64, target: x86_64-apple-darwin }
+                    - { runner: xcode-27, rid: osx-arm64, target: aarch64-apple-darwin }
+                    - { runner: xcode-27, rid: osx-x64, target: x86_64-apple-darwin }
                     - { runner: ubuntu-22.04, rid: linux-x64, target: x86_64-unknown-linux-gnu }
                     - { runner: ubuntu-22.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
                     - { runner: windows-2022, rid: win-x64, target: x86_64-pc-windows-msvc }
@@ -49,6 +49,7 @@ jobs:
         runs-on: ${{ matrix.runner }}
         steps:
             - uses: actions/checkout@v7
+            - uses: ./.github/actions/select-xcode-27
             - uses: ./.github/actions/install-linux-dependencies
               if: runner.os == 'Linux'
             - uses: ./.github/actions/setup-rust
@@ -96,9 +97,10 @@ jobs:
 
     # The framework for iOS devices and the simulator, which the package has in ios/.
     build_ios:
-        runs-on: macos-26
+        runs-on: xcode-27
         steps:
             - uses: actions/checkout@v7
+            - uses: ./.github/actions/select-xcode-27
             - uses: ./.github/actions/setup-rust
               with:
                   target: "aarch64-apple-ios aarch64-apple-ios-sim"
@@ -207,10 +209,11 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                runner: [macos-15, ubuntu-22.04, windows-2022]
+                runner: [xcode-27, ubuntu-22.04, windows-2022]
         runs-on: ${{ matrix.runner }}
         steps:
             - uses: actions/checkout@v7
+            - uses: ./.github/actions/select-xcode-27
             - uses: actions/setup-dotnet@v5
               with:
                   dotnet-version: 11.0.100
@@ -487,9 +490,7 @@ jobs:
             - uses: actions/setup-dotnet@v5
               with:
                   dotnet-version: 11.0.100
-            # The Xcode that the .NET for iOS of the workload set requires, see the ".NET iOS" job of ci.yaml.
-            - name: Select Xcode 27.2
-              run: sudo xcode-select -s /Applications/Xcode_27.2.app
+            - uses: ./.github/actions/select-xcode-27
             - name: Install the .NET iOS workload
               run: dotnet workload install ios --version 11.0.100.1
             - uses: actions/download-artifact@v8
