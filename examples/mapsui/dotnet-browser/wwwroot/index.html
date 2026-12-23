@@ -12,6 +12,8 @@
   <canvas id="canvas" style="width: 100vw; height: 100vh; display: block"></canvas>
   <script type="module">
     import { dotnet } from "./_framework/dotnet.js";
+    // Without it, dotnet watch of .NET 11 reloads the page after each C# change, which loses the app's state.
+    globalThis.Blazor ??= {};
     // ?renderer=software picks Slint's software renderer instead of FemtoVG on WebGL.
     const renderer = new URLSearchParams(location.search).get("renderer");
     await (renderer ? dotnet.withEnvironmentVariable("SLINT_BACKEND", `emscripten-${renderer}`) : dotnet).run();

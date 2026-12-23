@@ -971,6 +971,8 @@ Text input works with phones' keyboards and input methods, and copy and paste wi
 The build embeds the `.slint` files and the images they use in the assembly.
 
 `dotnet watch` applies C# changes while the page runs, and keeps the page's state.
+With .NET 11, that needs `globalThis.Blazor ??= {};` in the page's script, as in the templates;
+without it, `dotnet watch` reloads the page after each change.
 A `.slint` change needs a restart: press Ctrl+R in `dotnet watch`, which rebuilds the assembly with the new file.
 Reloading the page isn't enough, and `SlintLivePreview` doesn't apply to web projects.
 
