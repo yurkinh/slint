@@ -24,7 +24,7 @@ Work on the branch `dotnet/main` of the fork `yurkinh/slint`, and record the res
   A weaker one makes the Pi throttle, which skews every measurement; check 0 shows it.
 - A display: HDMI, or the official 7" touchscreen on the DSI connector.
   A USB keyboard and mouse for the input checks.
-- On the Mac: the .NET 10 SDK, and the repository on `dotnet/main`.
+- On the Mac: the .NET 11 SDK, and the repository on `dotnet/main`.
 - For the fork's own native library, and for Native AOT, an arm64 Linux VM with the Pi's Debian release, see [Builds](#builds).
 
 On the Pi, add the user to the groups that own the display and the input devices, and log in again:
@@ -118,7 +118,7 @@ Stop an app with Ctrl+C on the Pi's keyboard, or with `kill` over SSH.
    and catch what differs on arm64, such as the sizes of structs in `InteropTests`.
    `Slint.Tests` is an executable on Microsoft.Testing.Platform, so it runs on the Pi without the SDK.
 
-   The tests find their images and translations relative to `bin/Debug/net10.0/` in the repository,
+   The tests find their images and translations relative to `bin/Debug/net11.0/` in the repository,
    and the generated code holds absolute paths of the checkout.
    So publish in the VM from a checkout at the path it has on the Pi, and copy that layout over.
    The code-coverage extension of MSTest fails to load in a self-contained publish,
@@ -129,12 +129,12 @@ Stop an app with Ctrl+C on the Pi's keyboard, or with `kill` over SSH.
    ```sh
    # In the VM, from a checkout at /home/<user>/slint-test/repo, with slint-compiler on PATH:
    T=api/dotnet/Slint.Tests
-   dotnet publish $T -c Debug -r linux-arm64 --self-contained -o $T/bin/Debug/net10.0 \
+   dotnet publish $T -c Debug -r linux-arm64 --self-contained -o $T/bin/Debug/net11.0 \
        -p:CustomAfterMicrosoftCommonTargets=$HOME/no-coverage.targets
-   cp target/release/libslint_dotnet.so $T/bin/Debug/net10.0/
+   cp target/release/libslint_dotnet.so $T/bin/Debug/net11.0/
    tar czf tests.tgz --exclude=obj $T examples/memory/icons
    # On the Pi, after unpacking into ~/slint-test/repo:
-   cd ~/slint-test/repo/api/dotnet/Slint.Tests/bin/Debug/net10.0
+   cd ~/slint-test/repo/api/dotnet/Slint.Tests/bin/Debug/net11.0
    SLINT_BACKEND=testing ./Slint.Tests
    ```
 

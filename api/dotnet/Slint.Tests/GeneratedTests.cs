@@ -160,6 +160,14 @@ public sealed class GeneratedTests
         Assert.AreEqual("badge/tag", app.Text);
     });
 
+    // SlintEdition applies when the application compiles the file, not only when the build does.
+    [TestMethod]
+    public void FilesCompileWithSlintEdition() => SlintThread.Run(() =>
+    {
+        using var app = ImportPaths.Create();
+        Assert.AreEqual(10f, app.RepeatedMinWidth);
+    });
+
     [TestMethod]
     public void TypedBrushesAndPoints() => SlintThread.Run(() =>
     {
@@ -187,5 +195,12 @@ public sealed class GeneratedTests
         using var definition = result.Component("ProjectApp")!;
         using var plain = definition.Create();
         Assert.AreEqual(0.0, plain.GetProperty("repeated-min-width"));
+
+        compiler.Edition = new Version(1, 19);
+        using var withEdition = compiler.BuildFromPath(Path.Combine(AppContext.BaseDirectory, "ui/project/main.slint"));
+        Assert.DoesNotContain("edition", string.Join("\n", withEdition.Diagnostics));
+        using var definitionWithEdition = withEdition.Component("ProjectApp")!;
+        using var current = definitionWithEdition.Create();
+        Assert.AreEqual(10.0, current.GetProperty("repeated-min-width"));
     });
 }

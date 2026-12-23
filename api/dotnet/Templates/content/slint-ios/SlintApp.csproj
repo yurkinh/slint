@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-ios</TargetFramework>
+    <TargetFramework>net11.0-ios</TargetFramework>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
@@ -10,9 +10,16 @@
     <ApplicationTitle>SlintApp</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <SlintEdition>1.20</SlintEdition>
 <!--#if (style != "default") -->
     <SlintStyle>SLINT_STYLE</SlintStyle>
 <!--#endif -->
+  </PropertyGroup>
+
+  <!-- Hot reload on a device needs assemblies that the build doesn't modify, unlike with the default registrar. -->
+  <PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+    <Registrar>partial-static</Registrar>
+    <MtouchLink>None</MtouchLink>
   </PropertyGroup>
 
   <!-- Release: `dotnet publish -c Release -r ios-arm64` builds the app for devices with Native AOT. -->

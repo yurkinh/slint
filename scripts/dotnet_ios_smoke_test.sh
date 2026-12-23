@@ -17,7 +17,10 @@ executable=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$app/Info.p
 
 device=$(xcrun simctl list devices available -j |
     python3 -c 'import json, sys; print(next(d["udid"] for r in json.load(sys.stdin)["devices"].values() for d in r if d["name"].startswith("iPhone")))')
-xcrun simctl boot "$device" 2> /dev/null || true
+# A simulator that keeps running can overload a CI runner, so shut down the one that this script boots.
+if xcrun simctl boot "$device" 2> /dev/null; then
+    trap 'xcrun simctl shutdown "$device" || true' EXIT
+fi
 xcrun simctl bootstatus "$device" -b > /dev/null
 
 xcrun simctl terminate "$device" "$bundle_id" 2> /dev/null || true
@@ -27,14 +30,24 @@ log=$(mktemp)
 # so the app aborts; Skia's software rasterizer draws the same UI.
 SIMCTL_CHILD_SLINT_BACKEND=${SLINT_BACKEND:-winit-skia-software} \
     xcrun simctl launch --console-pty "$device" "$bundle_id" > "$log" 2>&1 &
-sleep "$seconds"
+launch=$!
 
 # A simulator app is a process of the host, at the path of its bundle.
-running=$(pgrep -f "$executable.app/$executable" || true)
+app_process() { pgrep -f "$executable.app/$executable" || true; }
+
+# A freshly booted simulator on a CI runner can take minutes to start an app.
+deadline=$((SECONDS + 300))
+while [ -z "$(app_process)" ] && kill -0 "$launch" 2> /dev/null && [ "$SECONDS" -lt "$deadline" ]; do
+    sleep 1
+done
+echo "Waited $((SECONDS - deadline + 300)) seconds for $bundle_id to start"
+sleep "$seconds"
+
+running=$(app_process)
 errors=$(grep -E "Unhandled managed exception|panicked|Got a SIG" "$log" || true)
 [ -n "$screenshot" ] && xcrun simctl io "$device" screenshot "$screenshot" > /dev/null 2>&1
 if [ -z "$running" ] || [ -n "$errors" ]; then
-    [ -z "$running" ] && echo "$bundle_id isn't running after $seconds seconds"
+    [ -z "$running" ] && echo "$bundle_id isn't running $seconds seconds after its start"
     [ -n "$errors" ] && printf '%s logged errors:\n%s\n' "$bundle_id" "$errors"
     echo "The output of $bundle_id:"
     tail -n 60 "$log"

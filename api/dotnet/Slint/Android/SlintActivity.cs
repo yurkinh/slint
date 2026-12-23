@@ -14,7 +14,8 @@ namespace Slint.Android;
 /// The activity of a Slint application on Android.
 /// Derive the main activity from it, and create and run the components in <see cref="SlintMain"/>:
 /// <code>
-/// [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+/// [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+///     LaunchMode = SlintActivity.LaunchMode)]
 /// [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
 /// public class MainActivity : SlintActivity
 /// {
@@ -60,6 +61,13 @@ public abstract unsafe class SlintActivity : global::Android.App.NativeActivity
         | global::Android.Content.PM.ConfigChanges.ScreenLayout | global::Android.Content.PM.ConfigChanges.SmallestScreenSize
         | global::Android.Content.PM.ConfigChanges.KeyboardHidden | global::Android.Content.PM.ConfigChanges.Keyboard
         | global::Android.Content.PM.ConfigChanges.UiMode | global::Android.Content.PM.ConfigChanges.Density;
+
+    /// <summary>
+    /// The launch mode for the <c>[Activity]</c> attribute.
+    /// Without it, opening the app from its icon can create a second activity, such as after <c>dotnet run</c> started it,
+    /// and Slint supports only one in a process.
+    /// </summary>
+    public const global::Android.Content.PM.LaunchMode LaunchMode = global::Android.Content.PM.LaunchMode.SingleTop;
 
     private const string LogTag = "Slint";
     private const string AssetDirectory = "slint";

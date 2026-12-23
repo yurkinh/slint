@@ -106,6 +106,24 @@ public sealed class LiveReloadTests
         Assert.AreEqual("second", app.GetProperty("label"));
     });
 
+    // From edition 1.19, this binding loop is an error, so the component keeps its previous version.
+    [TestMethod]
+    public void ReloadsWithTheEdition() => SlintThread.Run(() =>
+    {
+        var path = NewFile(Source("first"));
+        using var app = ComponentInstance.CreateLive(path, "App", edition: new Version(1, 19));
+
+        var loop = """
+            export component App inherits Window {
+                HorizontalLayout { Rectangle { VerticalLayout { Rectangle { width: parent.width; } } } }
+            }
+            """;
+        Assert.IsFalse(
+            RunUntilReloaded(app, () => File.WriteAllText(path, loop), TimeSpan.FromSeconds(2)),
+            "the reload compiled without the edition");
+        Assert.AreEqual("first", app.GetProperty("label"));
+    });
+
     [TestMethod]
     public void CreateLiveReportsErrors() => SlintThread.Run(() =>
     {

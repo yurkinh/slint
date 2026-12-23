@@ -152,7 +152,11 @@ public sealed class Page : IDisposable
             Instance.Window.Size = size;
             // Showing the new window first keeps the event loop from ending with its last window.
             Instance.Show();
-            old.Hide();
+            // On Android, both instances have the activity's only window, which now shows the new one.
+            if (!OperatingSystem.IsAndroid())
+            {
+                old.Hide();
+            }
         }
         old.Dispose();
     }

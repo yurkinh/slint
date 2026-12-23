@@ -8,7 +8,8 @@ using Slint.Android;
 
 namespace MapsuiSample;
 
-[Activity(Label = "Mapsui in Slint", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+[Activity(Label = "Mapsui in Slint", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+    LaunchMode = SlintActivity.LaunchMode)]
 [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
 public class MainActivity : SlintActivity
 {

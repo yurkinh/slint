@@ -13,7 +13,7 @@
   <!-- The Android target needs the .NET Android workload, so it's built only with SlintAndroid=true. -->
   <PropertyGroup Condition="'$(SlintAndroid)' == 'true'">
     <TargetFramework></TargetFramework>
-    <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
     <SupportedOSPlatformVersion Condition="'$(TargetPlatformIdentifier)' == 'android'">26</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetPlatformIdentifier)' != 'android'">
@@ -34,6 +34,7 @@
     <InternalsVisibleTo Include="Slint.Markup" />
     <!-- NuGet imports build/<package id>.targets, so the file takes the name of the package. -->
     <None Include="build/Slint.targets" Pack="true" PackagePath="build/$(PackageId).targets" />
+    <None Include="build/Slint.iOS.xml" Pack="true" PackagePath="build/" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- Pass SlintNativeRuntimesDir to pack, a directory with one sub-directory per runtime identifier. -->
     <None Include="$(SlintNativeRuntimesDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Condition="'$(SlintNativeRuntimesDir)' != ''" />

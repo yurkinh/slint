@@ -28,7 +28,7 @@ Run it on Android, see [Android](../../docs/development/dotnet-bindings.md#andro
 
 ```sh
 dotnet build examples/lols/dotnet-android -c Release -p:SlintAndroid=true
-adb install -r examples/lols/dotnet-android/bin/Release/net10.0-android/dev.slint.dotnet.lols-Signed.apk
+adb install -r examples/lols/dotnet-android/bin/Release/net11.0-android/dev.slint.dotnet.lols-Signed.apk
 adb shell am start -n dev.slint.dotnet.lols/lols.MainActivity --es mode elements
 adb logcat -s Lols
 ```
@@ -38,7 +38,7 @@ Run it in the iPhone simulator, see [iOS](../../docs/development/dotnet-bindings
 
 ```sh
 dotnet build examples/lols/dotnet-ios -c Release
-xcrun simctl install booted examples/lols/dotnet-ios/bin/Release/net10.0-ios/iossimulator-arm64/LolsIOS.app
+xcrun simctl install booted examples/lols/dotnet-ios/bin/Release/net11.0-ios/iossimulator-arm64/LolsIOS.app
 SIMCTL_CHILD_LOLS_MODE=elements xcrun simctl launch --console-pty booted dev.slint.dotnet.lols
 ```
 

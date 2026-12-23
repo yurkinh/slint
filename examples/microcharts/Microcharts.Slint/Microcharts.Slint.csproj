@@ -1,0 +1,49 @@
+<!-- Copyright © SixtyFPS GmbH <info@slint.dev> -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- cSpell: ignore yurkinh -->
+<!-- Charts of Microcharts for Slint, which an app shows with ChartView of microcharts.slint. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <!-- Only an Android app that references this project needs the Android build, see Mapsui.UI.Slint.csproj. -->
+    <TargetFrameworks Condition="'$(SlintAndroid)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
+    <SupportedOSPlatformVersion Condition="'$(TargetPlatformIdentifier)' == 'android'">26</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <!-- The package, <SlintPackageId>.Microcharts, which depends on Slint's package of the same version. -->
+  <PropertyGroup>
+    <SlintPackageId Condition="'$(SlintPackageId)' == ''">Slint</SlintPackageId>
+    <PackageId>$(SlintPackageId).Microcharts</PackageId>
+    <Version Condition="'$(Version)' == ''">1.20.0</Version>
+    <Authors Condition="'$(SlintPackageAuthors)' != ''">$(SlintPackageAuthors)</Authors>
+    <Authors Condition="'$(SlintPackageAuthors)' == ''">Slint Developers</Authors>
+    <Description>Charts of Microcharts for Slint: bar, line, point, donut, pie, radar, and gauge charts in a ChartView, with their animations.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>slint;microcharts;chart;charts;skiasharp</PackageTags>
+    <PackageProjectUrl Condition="'$(SlintPackageRepositoryUrl)' != ''">$(SlintPackageRepositoryUrl)</PackageProjectUrl>
+    <RepositoryUrl Condition="'$(SlintPackageRepositoryUrl)' != ''">$(SlintPackageRepositoryUrl)</RepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microcharts.Core" Version="3.1.0-preview.5" />
+    <!-- The version of the Mapsui control, for an app with both. -->
+    <PackageReference Include="SkiaSharp" Version="4.158.1" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="microcharts.slint" Pack="true" PackagePath="slint/" />
+    <!-- Adds the library path @microcharts to the apps that reference the package. -->
+    <None Include="build/Microcharts.props" Pack="true" PackagePath="buildTransitive/$(PackageId).props" />
+  </ItemGroup>
+  <!-- Outside this repository, use <PackageReference Include="yurkinh.slint.net" Version="..." /> instead. -->
+  <ItemGroup>
+    <!-- The apps that reference the package get the build files of Slint too, for <SlintFile> and the native libraries. -->
+    <ProjectReference Include="../../../api/dotnet/Slint/Slint.csproj" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

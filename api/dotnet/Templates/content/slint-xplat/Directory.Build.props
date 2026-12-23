@@ -5,6 +5,7 @@
     <RootNamespace>SlintApp</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <SlintEdition>1.20</SlintEdition>
 <!--#if (style != "default") -->
     <SlintStyle>SLINT_STYLE</SlintStyle>
 <!--#endif -->

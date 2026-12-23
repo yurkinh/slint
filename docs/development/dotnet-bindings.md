@@ -18,7 +18,7 @@ The .NET bindings follow the same shape as the Python and Node.js bindings:
 | Typed code generator | `generator/python.rs` | `generator/typescript.rs` | `generator/csharp.rs` |
 | `tests/cases` driver | `tests/driver/python` | `tests/driver/nodejs` | `tests/driver/dotnet` |
 
-The managed library targets `net10.0` and is AOT-compatible.
+The managed library targets `net11.0` and is AOT-compatible.
 
 The bindings don't reuse `internal/interpreter/ffi.rs`.
 That module exposes C++ layouts such as `SharedString` and `StructOpaque`,
@@ -308,14 +308,13 @@ Build with `-p:SlintCargoProfile=release` to use the release build instead,
 and rebuild the C# project after building the native library for the first time.
 At run time, `SLINT_DOTNET_NATIVE_LIBRARY` overrides the library path.
 
-For the browser, with rustup's `wasm32-unknown-emscripten` target and `llvm-tools` component,
-and the `wasm-tools` workload, but no Emscripten SDK of its own:
+For the browser, with rustup's `wasm32-unknown-emscripten` target and the `wasm-tools` workload, but no Emscripten SDK of its own:
 
 ```sh
 scripts/build_dotnet_browser.sh
 cd api/dotnet/BrowserTest
 dotnet publish -c Release
-node ../../../scripts/run_in_chrome.mjs steps/run.json bin/Release/net10.0/publish/wwwroot
+node ../../../scripts/run_in_chrome.mjs steps/run.json bin/Release/net11.0/publish/wwwroot
 ```
 
 `dotnet run` in a browser project serves it for a try by hand.
@@ -331,7 +330,7 @@ A version bump of `master` conflicts in `Cargo.toml`, where `i-slint-backend-ems
 and `scripts/upgrade_version.sh` also bumps `api/dotnet/Directory.Build.props`.
 When `master` ports the test cases, it doesn't update their `csharp` blocks,
 such as `assign_equal_model`, which now calls `do()` in `init`, so its block reads `test` instead.
-The .NET jobs run on `macos-15`, since GitHub retired `macos-14` and cancels its jobs before they start.
+The .NET jobs for macOS and iOS run on `xcode-27` with Xcode 27.2, which `.github/actions/select-xcode-27` selects.
 The smoke test of the samples runs them with the testing backend, which creates no `NSApplication`,
 so `SystemTrayIcon` opens the shared application before it uses the status bar,
 which otherwise fails `CGSConnectionByID` on the runner, which has no window server session.
@@ -339,7 +338,7 @@ With units, nothing else connects to the window server first, as the compiler's 
 MSBuild gives a runtime path with the separator of the platform, such as `ui\generated.slint` on Windows,
 and so does the name of a unit's resource.
 
-`api/dotnet/global.json` pins the .NET SDK to 10.0.401, accepting newer patches of its feature band locally,
+`api/dotnet/global.json` pins the .NET SDK to 11.0.100, accepting newer patches of its feature band locally,
 and the workflows install exactly that version.
 The day a new SDK appears in the release list, its download can still fail, which broke every .NET job once.
 
@@ -383,7 +382,7 @@ With `SlintEmbedFiles=false`, `Slint.targets` adds only the files of `SlintFile`
 at the paths that the generated code loads, and their runtime paths stay relative even with `SlintCopyToOutput=false`.
 `SlintActivity` then extracts them to its files directory and sets `GeneratedApi.BaseDirectory`.
 
-The `net10.0-android` build of `Slint.csproj` needs the .NET Android workload, so it's only built with `SlintAndroid=true`,
+The `net11.0-android` build of `Slint.csproj` needs the .NET Android workload, so it's only built with `SlintAndroid=true`,
 in `obj/android` and `bin/android`.
 Build the native library with the NDK, for `aarch64-linux-android` on devices and Apple Silicon emulators,
 and `x86_64-linux-android` for other emulators.
@@ -399,7 +398,7 @@ export CXX_aarch64_linux_android=$BIN/aarch64-linux-android26-clang++
 export AR_aarch64_linux_android=$BIN/llvm-ar
 cargo build --release -p slint-dotnet --target aarch64-linux-android
 dotnet build examples/todo/dotnet-android -p:SlintAndroid=true
-scripts/dotnet_android_smoke_test.sh examples/todo/dotnet-android/bin/Debug/net10.0-android/dev.slint.dotnet.todo-Signed.apk dev.slint.dotnet.todo
+scripts/dotnet_android_smoke_test.sh examples/todo/dotnet-android/bin/Debug/net11.0-android/dev.slint.dotnet.todo-Signed.apk dev.slint.dotnet.todo
 ```
 
 Apps that reference `Slint.csproj` get the release builds from `target/<triple>/release`,
@@ -420,7 +419,7 @@ An iOS app embeds `slint-dotnet` as a dynamic framework, like SkiaSharp and the 
   with the winit backend and Skia only, as `slint_dotnet.framework`, and combines them into `target/ios/slint_dotnet.xcframework`.
 - A static library would be 216 MB for the two, since it keeps all the code of Rust's standard library and Skia,
   and stripping it breaks the link; the frameworks, already linked and stripped, are 43 MB, 21 MB in a package.
-- For a `net10.0-ios` app, `Slint.targets` adds it as a `NativeReference` of kind `Framework`,
+- For a `net11.0-ios` app, `Slint.targets` adds it as a `NativeReference` of kind `Framework`,
   from `ios/` in the package, outside `runtimes/` so that NuGet doesn't treat it as native assets.
 - `NativeLibraryResolver` loads `@rpath/slint_dotnet.framework/slint_dotnet` on iOS, so `Slint.dll` needs no iOS build.
 - The assembly embeds the `.slint` files, as on Android.
@@ -430,12 +429,12 @@ An iOS app embeds `slint-dotnet` as a dynamic framework, like SkiaSharp and the 
 ```sh
 scripts/build_dotnet_ios.sh
 dotnet build examples/todo/dotnet-ios -t:Run
-scripts/dotnet_ios_smoke_test.sh examples/todo/dotnet-ios/bin/Debug/net10.0-ios/iossimulator-arm64/TodoIOS.app dev.slint.dotnet.todo
+scripts/dotnet_ios_smoke_test.sh examples/todo/dotnet-ios/bin/Debug/net11.0-ios/iossimulator-arm64/TodoIOS.app dev.slint.dotnet.todo
 ```
 
 The ".NET iOS" job of CI builds the library for both targets and the todo example, and starts it in an iPhone simulator with the smoke test script.
-Each .NET for iOS requires one Xcode version, so CI installs the workload set `10.0.401`, whose .NET for iOS 26.5 takes the runner's default Xcode 26.6;
-newer sets require Xcode 27, which the runner lacks.
+Each .NET for iOS requires one Xcode version, so CI installs the workload set `11.0.100.1`, whose .NET for iOS 27.2 takes Xcode 27.2,
+and selects that Xcode on the runner `xcode-27`, whose default is 27.1.
 
 ## Roadmap
 
@@ -597,7 +596,7 @@ Done:
     and renders a frame to a canvas.
     It needed four changes:
     - The objects lose the target features `bulk-memory-opt` and `call-indirect-overlong`, which the Emscripten 3.1.56 of .NET 10 doesn't know,
-      and `WasmNativeStrip` is off: `scripts/strip_wasm_features.py`.
+      and `WasmNativeStrip` is off. .NET 11 needs neither, see item 29.
     - The interpreter's web-only code checks `target_os = "unknown"`, so Emscripten takes the native code, without `wasm-bindgen`.
     - The 10 imports that take function pointers take them as `nint`, behind wrappers with the typed signatures:
       Mono on WebAssembly has no interpreter-to-native call for function-pointer parameters, and aborts at the first one.
@@ -644,7 +643,7 @@ Done:
       the attributes struct of `emscripten_webgl_create_context` has `int` fields up to Emscripten 3.1.56, which .NET 10 links with,
       and `bool` fields after, so the Rust struct overran the stack, which only the optimized link of a publish showed.
     - `run_in_chrome.mjs` renders WebGL with SwiftShader, as CI's machines without a GPU do, and `LOCALE` sets the browser's language.
-    - A published app downloads `dotnet.native.wasm` of 33 MB, or 7.2 MB with Brotli.
+    - A published app downloads `dotnet.native.wasm` of 33 MB, or 7.2 MB with Brotli; with .NET 11, 18.5 MB, or 4.4 MB.
     - The browser examples aren't in `examples/dotnet.slnx`, since CI builds it without the `wasm-tools` workload.
   - Phase 4, CI and docs:
     - Done: `dotnet_browser` of `ci.yaml` publishes a trimmed Release build of `BrowserTest`, runs all its steps in headless Chrome,
@@ -1038,7 +1037,8 @@ Next:
       and `SlintPause`, `SlintResume`, and `SlintLowMemory` report the other events.
       The bytes go through a buffer that C# fills with `slint_dotnet_android_state_set`, so that neither side frees the other's memory.
       `examples/todo/dotnet-android` keeps its list this way, like the Rust version.
-    - Next, once .NET 11 is out: hot reload on Android, to re-test and design with it.
+    - C# hot reload works in the Android emulator, the iOS simulator, and on an iPhone with .NET 11, whose `dotnet watch` has a transport for mobile,
+      see [phase 4 of the migration](dotnet-net11-migration.md#phase-4-hot-reload-on-android-and-ios) of item 29.
       With .NET 10, `dotnet watch` deploys and starts an app, but its Hot Reload agent never connects back,
       for a plain `dotnet new android` app as much as for a Slint one, so C# changes don't apply.
       Live reload of `.slint` files would need the changed files on the device, since the app loads them from its files directory;
@@ -1132,9 +1132,11 @@ Next:
         Stopping the desktop ends the app with an unhandled `SlintException` from the winit event loop.
         From the console afterwards, `linuxkms` takes the display again.
       - Not done yet: a kiosk service.
-- **21.** Microcharts for Slint, in the branch [`slint`](https://github.com/yurkinh/Microcharts/tree/slint) of the fork yurkinh/Microcharts, MIT licensed:
-  `Microcharts.Slint` next to its views for MAUI, iOS, and Android, for a pull request to Microcharts.
-  There's no package of our own: apps use Microcharts' packages, and `Microcharts.Slint` once Microcharts publishes it.
+- **21.** Microcharts for Slint: `Microcharts.Slint` in `examples/microcharts`, MIT licensed, and the package `Slint.Microcharts`,
+  which depends on the published `Microcharts.Core`.
+  Microcharts takes no new UI frameworks, so it closed [the pull request](https://github.com/microcharts-dotnet/Microcharts/pull/388) on 2026-11-12,
+  and the fork maintains the package itself.
+  Phases 0 to 2 happened in a branch of yurkinh/Microcharts, which is gone; their paths below are from there.
   - What there is: `Microcharts.Core`, about 4,300 lines, draws eight chart types onto an `SKCanvas` with SkiaSharp,
     through `Chart.Draw(canvas, width, height)`:
     bar, line, point, donut, pie, radar, radial gauge, and half radial gauge, and legacy versions of the first three.
@@ -1177,13 +1179,20 @@ Next:
     which share the UI and `Gallery.cs`. It runs on macOS, the Pixel 9 emulator, and the iPhone simulator,
     where SkiaSharp's framework and Slint's framework sit side by side without a conflict.
     The fork's README has a Slint section with the code and screenshots.
-  - Phase 3, next: the pull request to [microcharts-dotnet/Microcharts](https://github.com/microcharts-dotnet/Microcharts),
-    now that 1.19.0-preview.10, which `Microcharts.Slint` needs for `Image.FromPremultipliedRgba8`, is on nuget.org.
-    Microcharts asks for an issue before a pull request, and for whoever adds a framework to support it.
-    It adds the projects to `Microcharts.slnx` and a `Microcharts.Slint` package to the publish workflow,
-    which depends on `yurkinh.slint.net`, until Slint.NET has an official package ID.
-  - Risks: on embedded Linux, SkiaSharp needs fontconfig and the fonts that the labels use.
-    Native AOT on iOS links both Skias into one executable, which is untested.
+  - Phase 3, done on 2026-12-23: the code moved to `examples/microcharts`, with a gallery for the desktop, Android, and iOS,
+    and tests on the testing backend. The publish workflow packs it like the Mapsui control, and runs an app with the package.
+    - `ChartView` is imported with `import { ChartView } from "@microcharts"`.
+      It reports its size from a timer, since `init` runs before the app can set the callback,
+      so a view with a fixed size stayed empty.
+    - The published `Microcharts.Core` 3.1.0-preview.5 has .NET 11 builds,
+      and an Android app without MAUI starts with it on CoreCLR, unlike on Mono.
+    - The packages of Mapsui and Microcharts have no Android build and work in one Android app, with one SkiaSharp.
+    - On Linux, SkiaSharp's library without dependencies draws text with the system's fonts, checked on Debian 13.
+    - The gallery runs on macOS, in the Pixel 9 emulator, in the iPhone simulator, and with Native AOT on an iPhone 13,
+      where the app has both SkiaSharp's framework and Slint's, 32 MB in all.
+      On the iPhone, all eight charts, their replay, and rotation were checked by hand on 2026-12-23.
+      .NET for iOS 27.2 refuses Xcode 27.3; with `-p:ValidateXcodeVersion=false`, both iOS builds work.
+  - Risk: on embedded Linux, the labels need a font on the system.
 - **23.** DrawnUI for Slint, in the branch [`slint`](https://github.com/yurkinh/DrawnUi.Maui/tree/slint) of the fork yurkinh/DrawnUi.Maui, MIT licensed:
   `DrawnUi.Slint`, a host for DrawnUI next to its MAUI, Blazor, OpenTK, and WPF hosts, for a pull request to DrawnUI.
   DrawnUI is a UI framework drawn with SkiaSharp; a host gives its `Canvas` a surface, input, a UI thread, and frames.
@@ -1203,7 +1212,7 @@ Next:
 - **28.** Mapsui for Slint: `Mapsui.UI.Slint`, a map control for Slint.NET next to Mapsui's controls for MAUI, Avalonia, WPF, WinUI, Uno, Eto,
   Windows Forms, Blazor, Android, iOS, and the browser, MIT licensed, about 5 weeks.
   Status: phases 0 to 5 done on 2026-11-10, on macOS, Android, iOS, and the browser, and checked on Windows the same day;
-  the decision with Mapsui's maintainers is left.
+  decided on 2026-12-23: the fork maintains the control and its package itself.
   [Mapsui](https://github.com/Mapsui/Mapsui) is a map component for .NET that draws with SkiaSharp,
   with tiles from OpenStreetMap and other servers, vector layers, styles, widgets, and NetTopologySuite geometries.
   - What there is, at 4bed0e7 of 2026-11-09, the 5.0 betas:
@@ -1319,7 +1328,7 @@ Next:
     - `examples/mapsui/dotnet-markup` shows a map below buttons for four cities, in UI written in C#.
       The map stays with the page's first instance, so a rebuild of the page, such as by hot reload of its structure, needs it attached again.
     - Not in the controls gallery of item 26, as the plan had it, since the gallery would then need Mapsui and SkiaSharp.
-  - Phase 5, done on 2026-11-10, except the decision: the package, `<SlintPackageId>.Mapsui`, so `yurkinh.slint.net.Mapsui`,
+  - Phase 5, done on 2026-11-10: the package, `<SlintPackageId>.Mapsui`, so `yurkinh.slint.net.Mapsui`,
     an ID outside Mapsui's own prefix, which its owners can reserve on nuget.org.
     - It depends on Slint's package of the same version, with its build files, so an app needs only this package,
       and on Mapsui's packages; MIT, with a README of its own.
@@ -1334,10 +1343,10 @@ Next:
       `publish_nuget_package.yaml` packs it with the other packages, and builds and runs an app with it on the three systems,
       which draws a frame; the step works locally.
       So the next release publishes it, as the other packages.
-    - The decision: [a draft of an issue](dotnet-mapsui-issue-draft.md) asks Mapsui's maintainers whether they want the control in their repository,
-      and reports what we found in Mapsui: the `shp` culture of the .NET 10 SDK, IDE0055 with its analyzers,
-      the rotation snapping, and the user agent on Android.
-      It waits for the fork's maintainer to post it.
+    - The fork maintains the package itself, decided on 2026-12-23.
+      [A draft of an issue](dotnet-mapsui-issue-draft.md) still reports what we found in Mapsui: the `shp` culture of the .NET 10 SDK,
+      IDE0055 with its analyzers, the rotation snapping, and the user agent on Android.
+      Its question whether Mapsui wants the control in its repository is obsolete.
   - Windows, on 2026-11-10, Windows 11 on x64, with check 6 of [the Windows checklist](dotnet-windows-testing.md):
     - The control's tests pass, 10 of 10.
     - `MAPSUI_BENCH=1` with the release build: panning and the wheel work.
@@ -1361,6 +1370,15 @@ Next:
       The browser sample runs on macOS, and Windows adds nothing to it.
   - Later: DrawnUI's OpenGL path, for less copying.
   - Limits: inside a view, screen readers see one image; Mapsui's `MapView`, a MAUI control with pins and callouts, isn't part of it.
+
+- **29.** .NET 11, as the only version that the bindings support, on the branch `dotnet/feature-net11`,
+  with [a plan of its own](dotnet-net11-migration.md).
+  - In progress since 2026-12-23: the projects target `net11.0`, and the tests, the test driver, and the examples pass on macOS.
+  - C# hot reload, which didn't work with .NET 10, works in the Android emulator, the iOS simulator, and on an iPhone 13.
+  - Release builds of `todo` and `lols` run on the iPhone 13, with CoreCLR and with Native AOT.
+  - The browser works with Emscripten 6.0.2, with a download 40 percent smaller.
+  - Next: CI, and the open checks of the plan.
+  - `dotnet/main` stays on .NET 10 until the migration is finished.
 
 ## Live Reload
 

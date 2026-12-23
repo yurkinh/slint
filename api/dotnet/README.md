@@ -1,8 +1,8 @@
-<!-- cSpell: ignore Microcharts myapp mylib wwwroot xplat yurkinh -->
+<!-- cSpell: ignore Mapsui Microcharts myapp mylib wwwroot xplat yurkinh -->
 # Slint for .NET (Preview)
 
 [Slint](https://slint.dev/) is a UI toolkit that supports different programming languages.
-Slint for .NET is the integration with C# and .NET 10.
+Slint for .NET is the integration with C# and .NET 11.
 
 **Warning**
 Slint for .NET is a preview: its APIs may still change.
@@ -19,8 +19,9 @@ It's community documentation, not affiliated with SixtyFPS GmbH.
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - macOS, Linux, or Windows, on x64 or arm64, [embedded Linux](#embedded-linux) without a desktop, [Android](#android-preview) on arm64 and x86_64, or [iOS](#ios-preview)
+- On x64, a processor with x86-64-v2, which .NET 11 requires: most since 2009
 
 ## Quick Start
 
@@ -176,14 +177,33 @@ The types map as follows:
 Create an `Image` from a file with `Image.Load`, from a file in memory with `Image.LoadFromData`,
 or from pixels that you computed with `Image.FromRgba8` and `Image.FromRgb8`.
 For pixels whose colors are already multiplied by their alpha, as SkiaSharp draws them, use `Image.FromPremultipliedRgba8`.
+`ToRgba8` returns the pixels.
 
 ### Charts With Microcharts
 
 [Microcharts](https://github.com/microcharts-dotnet/Microcharts) draws bar, line, point, donut, pie, radar, and gauge charts with SkiaSharp.
-Its `Microcharts.Slint`, in the `slint` branch of [the fork](https://github.com/yurkinh/Microcharts/tree/slint) until Microcharts takes it in,
-shows them in a Slint `Image` with a `ChartRenderer`, on the desktop, Android, and iOS.
-Its README has the code, and `Sources/Microcharts.Samples.Slint` a gallery; both need 1.19.0-preview.10 or later.
-`ToRgba8` returns the pixels.
+The package `Slint.Microcharts` shows them in a `ChartView` of your `.slint` file, on the desktop, Android, and iOS:
+
+```sh
+dotnet add package Slint.Microcharts
+```
+
+[Its README](https://github.com/yurkinh/slint/blob/dotnet/main/examples/microcharts/Microcharts.Slint/README.md) has the code,
+and `examples/microcharts` a gallery.
+
+### Maps With Mapsui
+
+[Mapsui](https://github.com/Mapsui/Mapsui) shows OpenStreetMap and other maps, with your own layers.
+The package `Slint.Mapsui` has a `MapsuiView` for your `.slint` file, on the desktop, Android, iOS, and in the browser:
+
+```sh
+dotnet add package Slint.Mapsui
+```
+
+[Its README](https://github.com/yurkinh/slint/blob/dotnet/main/examples/mapsui/Mapsui.UI.Slint/README.md) has the code,
+and `examples/mapsui` the samples.
+
+### Including the Files
 
 The build copies the `.slint` files to the output directory, and the generated code loads them at run time.
 Mark files that another `<SlintFile>` imports with `Generate="false"`:
@@ -197,6 +217,9 @@ Set these properties to change the generated code:
 
 - `SlintNamespace`: the namespace, instead of the root namespace.
 - `SlintStyle`: the widget style, such as `fluent` or `cupertino`.
+- `SlintEdition`: the [edition](https://snapshots.slint.dev/master/docs/slint/guide/language/concepts/editions/), such as `1.20`:
+  the Slint release whose language behavior your app uses.
+  The templates set it. Without it, your app keeps the behavior of Slint 1.18, and Slint prints a message about that.
 - `SlintCopyToOutput`: `false` to load the `.slint` files from the project directory instead of copying them.
 - `SlintEmbedFiles`: `true` to embed the `.slint` files in the assembly instead of copying them, see [Publishing](#publishing).
   It's on by default on Android and iOS.
@@ -214,7 +237,7 @@ To use a [project file](https://snapshots.slint.dev/master/docs/slint/guide/tool
 
 The build generates the classes of the project's main file, and copies the project file and the `.slint` files under the directory.
 The application then compiles with the edition and the paths of `ui/slint-project.json`, at build and at run time.
-`SlintIncludePaths` and `<SlintLibraryPath>` don't apply to a project, since its project file has its own paths.
+`SlintEdition`, `SlintIncludePaths`, and `<SlintLibraryPath>` don't apply to a project, since its project file has them.
 
 For imports from a library, such as `import { Button } from "@mylib/button.slint"`, add a library path:
 
@@ -638,8 +661,16 @@ Use it in one of these ways:
 A handler you passed to an `On…` method runs the new code from its next call,
 because Slint keeps calling the same delegate.
 
-On Android, `dotnet watch` deploys and starts the app with .NET 10, but doesn't apply C# changes,
-for any .NET Android app and not only Slint ones.
+`dotnet watch` also works with the Android emulator, the iOS simulator, and an iPhone.
+Run it in the app's project directory, and pick the device with `--device`, such as `dotnet watch --device emulator-5554`.
+For an iPhone, add `-r ios-arm64`, and turn off what modifies the app's assemblies, as the templates do:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)|$(RuntimeIdentifier)' == 'Debug|ios-arm64'">
+  <Registrar>partial-static</Registrar>
+  <MtouchLink>None</MtouchLink>
+</PropertyGroup>
+```
 
 ### Both at Once
 
@@ -780,7 +811,8 @@ To set up the project yourself:
 
    namespace MyApp;
 
-   [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+   [Activity(MainLauncher = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+       LaunchMode = SlintActivity.LaunchMode)]
    [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
    public class MainActivity : SlintActivity
    {
@@ -834,12 +866,12 @@ Slint runs on iOS 15 and later with Skia on Metal, tested in the iPhone simulato
 From 1.19.0-preview.10, the package has the library for iOS,
 and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app with the steps below already done.
 
-1. Install the .NET iOS workload, and create a project for `net10.0-ios` with your `.slint` file:
+1. Install the .NET iOS workload, which needs Xcode 27.2, and create a project for `net11.0-ios` with your `.slint` file:
 
    ```xml
    <Project Sdk="Microsoft.NET.Sdk">
      <PropertyGroup>
-       <TargetFramework>net10.0-ios</TargetFramework>
+       <TargetFramework>net11.0-ios</TargetFramework>
        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
        <OutputType>Exe</OutputType>
        <ApplicationId>com.example.myapp</ApplicationId>
@@ -908,7 +940,7 @@ and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app w
   Read the file back after `Create`, as [the todo example](https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Program.cs) does.
 - Native AOT works on devices: set `<PublishAot>true</PublishAot>` in the project file, not with `-p:`,
   which would also apply it to the Slint libraries, and run `dotnet publish -c Release -r ios-arm64`.
-  Builds for the simulator keep using Mono.
+  Other builds use CoreCLR.
 
 ## Web (Preview)
 
@@ -923,7 +955,7 @@ From 1.19.0-preview.11, the package has the library for the browser.
    ```xml
    <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
      <PropertyGroup>
-       <TargetFramework>net10.0</TargetFramework>
+       <TargetFramework>net11.0</TargetFramework>
        <OutputType>Exe</OutputType>
      </PropertyGroup>
      <ItemGroup>
@@ -962,6 +994,8 @@ Text input works with phones' keyboards and input methods, and copy and paste wi
 The build embeds the `.slint` files and the images they use in the assembly.
 
 `dotnet watch` applies C# changes while the page runs, and keeps the page's state.
+With .NET 11, that needs `globalThis.Blazor ??= {};` in the page's script, as in the templates;
+without it, `dotnet watch` reloads the page after each change.
 A `.slint` change needs a restart: press Ctrl+R in `dotnet watch`, which rebuilds the assembly with the new file.
 Reloading the page isn't enough, and `SlintLivePreview` doesn't apply to web projects.
 
@@ -970,7 +1004,7 @@ Limits:
 - One window, which renders into the canvas.
 - Slint draws text with the Inter font, which it embeds; it can't use the browser's fonts,
   so scripts that Inter lacks, such as Japanese, show no glyphs.
-- The download: `dotnet.native.wasm` is about 7 MB with Brotli, which web servers usually serve compressed.
+- The download: `dotnet.native.wasm` is about 4.5 MB with Brotli, which web servers usually serve compressed.
 - A path with a space in it doesn't work for the `.slint` files and images.
 - To use the software renderer instead of WebGL, set `SLINT_BACKEND` before .NET starts:
   `await dotnet.withEnvironmentVariable("SLINT_BACKEND", "emscripten-software").run();`

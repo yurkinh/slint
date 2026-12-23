@@ -3,12 +3,12 @@
 <!-- A Mapsui map control for Slint, which an app shows with MapsuiView of mapsui.slint. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks>net11.0</TargetFrameworks>
     <!--
       Slint.csproj has an Android build only with SlintAndroid=true, like this one.
-      An Android app needs it: with only the net10.0 build, the app's build finds no Java types in any assembly, not even its activity.
+      An Android app that references this project needs it, but not one that references the package: with only the net11.0 build, the app's build finds no Java types in any assembly, not even its activity.
     -->
-    <TargetFrameworks Condition="'$(SlintAndroid)' == 'true'">net10.0;net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SlintAndroid)' == 'true'">net11.0;net11.0-android</TargetFrameworks>
     <SupportedOSPlatformVersion Condition="'$(TargetPlatformIdentifier)' == 'android'">26</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -39,9 +39,9 @@
     <NoWarn>$(NoWarn);CS1591;IDE0005;IDE0055</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mapsui.Rendering.Skia" Version="5.2.0-beta.1" />
-    <PackageReference Include="Mapsui.Tiling" Version="5.2.0-beta.1" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <PackageReference Include="Mapsui.Rendering.Skia" Version="5.4.0-beta.3" />
+    <PackageReference Include="Mapsui.Tiling" Version="5.4.0-beta.3" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.1" />
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />

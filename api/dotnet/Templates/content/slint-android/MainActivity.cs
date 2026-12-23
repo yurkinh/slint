@@ -2,7 +2,8 @@ using Slint.Android;
 
 namespace SlintApp;
 
-[Activity(Label = "SlintApp", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges)]
+[Activity(Label = "SlintApp", MainLauncher = true, Exported = true, ConfigurationChanges = SlintActivity.ConfigurationChanges,
+    LaunchMode = SlintActivity.LaunchMode)]
 [MetaData(SlintActivity.LibraryNameKey, Value = SlintActivity.LibraryName)]
 public class MainActivity : SlintActivity
 {

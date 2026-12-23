@@ -38,7 +38,7 @@ async Task<(string Name, string? Failure)> Run(string project)
 {
     var name = Path.GetFileNameWithoutExtension(project);
     var directory = Path.GetDirectoryName(project)!;
-    var assembly = Path.Combine(directory, "bin", "Debug", "net10.0", name + ".dll");
+    var assembly = Path.Combine(directory, "bin", "Debug", "net11.0", name + ".dll");
     if (!File.Exists(assembly))
     {
         return (name, $"{assembly} not found; build the solution first");

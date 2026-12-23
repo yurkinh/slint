@@ -24,6 +24,8 @@
                         then to the repository build, then to slint-compiler on PATH
     SlintNamespace      the namespace of the generated code; defaults to RootNamespace
     SlintStyle          the widget style, such as fluent
+    SlintEdition        the Slint release whose language behavior to use, such as 1.20;
+                        for SlintFile items only, since a SlintProject has the edition of its project file
     SlintIncludePaths   directories that imports search, separated by semicolons; relative to the project;
                         for SlintFile items only, since a SlintProject has the paths of its project file
     SlintTranslationDomain              the gettext domain of the @tr() strings
@@ -85,9 +87,8 @@
     <_SlintBrowserLibrary>$([System.IO.Path]::GetFullPath('$(_SlintBrowserLibrary)'))</_SlintBrowserLibrary>
     <_SlintEmscriptenJs>$([System.IO.Path]::GetFullPath('$(_SlintEmscriptenJs)'))</_SlintEmscriptenJs>
     <WasmBuildNative>true</WasmBuildNative>
-    <!-- Its DWARF pass enables fewer WebAssembly features than Rust's standard library uses. -->
-    <WasmNativeStrip>false</WasmNativeStrip>
-    <EmccExtraLDFlags>$(EmccExtraLDFlags) --js-library &quot;$(_SlintEmscriptenJs)&quot; -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1</EmccExtraLDFlags>
+    <!-- Rust's standard library has the legacy exception instructions, and .NET's runtime the new ones; browsers reject a module with both. -->
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) --js-library &quot;$(_SlintEmscriptenJs)&quot; -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1 -sBINARYEN_EXTRA_PASSES=--translate-to-exnref</EmccExtraLDFlags>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(_SlintBrowser)' == 'true'">
@@ -110,6 +111,8 @@
 
   <ItemGroup Condition="'$(_SlintPlatform)' == 'ios' and Exists('$(_SlintIOSLibrary)')">
     <NativeReference Include="$(_SlintIOSLibrary)" Kind="Framework" />
+    <!-- CoreCLR loads it at startup, but the trimmer removes it from an app whose C# code uses no iOS API. -->
+    <TrimmerRootDescriptor Include="$(MSBuildThisFileDirectory)Slint.iOS.xml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -140,7 +143,7 @@
     <AssignTargetPath Files="@(SlintFile->'%(FullPath)')" RootFolder="$(MSBuildProjectDirectory)">
       <Output TaskParameter="AssignedFiles" ItemName="_SlintAssigned" />
     </AssignTargetPath>
-    <ItemGroup>
+    <ItemGroup Condition="'@(_SlintAssigned)' != ''">
       <_SlintGenerate Include="@(_SlintAssigned)" Condition="'%(_SlintAssigned.Generate)' != 'false'">
         <GeneratedFile>$(_SlintGeneratedDir)%(_SlintAssigned.TargetPath).g.cs</GeneratedFile>
         <RuntimePath>%(_SlintAssigned.TargetPath)</RuntimePath>
@@ -178,10 +181,11 @@
       <_SlintOptions Condition="'$(SlintTranslationDomain)' != ''">$(_SlintOptions) --translation-domain &quot;$(SlintTranslationDomain)&quot;</_SlintOptions>
       <_SlintOptions Condition="'$(SlintBundledTranslations)' != ''">$(_SlintOptions) --bundle-translations &quot;$([System.IO.Path]::GetFullPath('$(SlintBundledTranslations)', '$(MSBuildProjectDirectory)'))&quot;</_SlintOptions>
       <_SlintOptions Condition="'$(SlintNoDefaultTranslationContext)' == 'true'">$(_SlintOptions) --no-default-translation-context</_SlintOptions>
-      <!-- A project file sets its own paths, and paths on the command line would replace them. -->
-      <_SlintPathOptions />
-      <_SlintPathOptions Condition="'@(_SlintIncludePath)' != ''">$(_SlintPathOptions) @(_SlintIncludePath->'-I &quot;%(FullPath)&quot;', ' ')</_SlintPathOptions>
-      <_SlintPathOptions Condition="'@(SlintLibraryPath)' != ''">$(_SlintPathOptions) @(SlintLibraryPath->'-L &quot;%(Identity)=%(Path)&quot;', ' ')</_SlintPathOptions>
+      <!-- A project file sets its own paths and edition, and the command line would replace them. -->
+      <_SlintFileOptions />
+      <_SlintFileOptions Condition="'$(SlintEdition)' != ''">$(_SlintFileOptions) --edition &quot;$(SlintEdition)&quot;</_SlintFileOptions>
+      <_SlintFileOptions Condition="'@(_SlintIncludePath)' != ''">$(_SlintFileOptions) @(_SlintIncludePath->'-I &quot;%(FullPath)&quot;', ' ')</_SlintFileOptions>
+      <_SlintFileOptions Condition="'@(SlintLibraryPath)' != ''">$(_SlintFileOptions) @(SlintLibraryPath->'-L &quot;%(Identity)=%(Path)&quot;', ' ')</_SlintFileOptions>
       <_SlintOptionsFile>$(_SlintGeneratedDir)options.txt</_SlintOptionsFile>
     </PropertyGroup>
     <ItemGroup>
@@ -192,7 +196,7 @@
     </ItemGroup>
     <ItemGroup>
       <_SlintGenerate Condition="'%(_SlintGenerate.IsProject)' != 'true'">
-        <PathOptions>$(_SlintPathOptions)</PathOptions>
+        <PathOptions>$(_SlintFileOptions)</PathOptions>
       </_SlintGenerate>
       <_SlintGenerate Condition="'$(SlintPrecompile)' == 'true' and '%(_SlintGenerate.LiveOption)' == '' and '%(_SlintGenerate.MarkupOption)' == ''">
         <UnitFile>%(GeneratedFile).unit</UnitFile>
@@ -204,7 +208,7 @@
              Condition="'$(_SlintLiveAllowed)' != 'true' and ('$(SlintLivePreview)' == 'true' or '@(SlintFile->WithMetadataValue('LivePreview', 'true'))' != '' or '@(SlintProject->WithMetadataValue('LivePreview', 'true'))' != '')" />
     <!-- Changing an option, such as with -p:SlintLivePreview=true, changes no other input, so this file is one. -->
     <MakeDir Directories="$(_SlintGeneratedDir)" />
-    <WriteLinesToFile File="$(_SlintOptionsFile)" Lines="$(SlintCompilerPath)$(_SlintOptions)$(_SlintPathOptions);@(_SlintGenerate->'%(Identity)%(LiveOption)%(UnitOption)%(MarkupOption)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_SlintOptionsFile)" Lines="$(SlintCompilerPath)$(_SlintOptions)$(_SlintFileOptions);@(_SlintGenerate->'%(Identity)%(LiveOption)%(UnitOption)%(MarkupOption)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
 
   <!-- The files that the last build imported, such as from a library path, are inputs too. -->
@@ -279,7 +283,7 @@
     so then GeneratedApi also needs the project directory.
   -->
   <Target Name="_SlintEmbeddedResources" BeforeTargets="PrepareResources" DependsOnTargets="SlintGenerate"
-          Condition="'$(_SlintEmbed)' == 'true'">
+          Condition="'$(_SlintEmbed)' == 'true' and '@(SlintFile)@(SlintProject)' != ''">
     <ReadLinesFromFile File="%(_SlintGenerate.DependencyFile)">
       <Output TaskParameter="Lines" ItemName="_SlintDependencyLine" />
     </ReadLinesFromFile>

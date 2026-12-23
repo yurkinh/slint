@@ -36,6 +36,18 @@ pub unsafe extern "C" fn slint_dotnet_compiler_set_style(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn slint_dotnet_compiler_set_edition(
+    compiler: &mut Compiler,
+    major: u32,
+    minor: u32,
+) -> bool {
+    guard_bool(|| {
+        compiler.set_edition((major, minor));
+        Ok(())
+    })
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn slint_dotnet_compiler_set_translation_domain(
     compiler: &mut Compiler,
     domain: Utf8Str,

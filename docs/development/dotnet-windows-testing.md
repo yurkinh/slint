@@ -12,7 +12,7 @@ Set an environment variable for one command with `$env:NAME = "value"`, and remo
 
 - Visual Studio 2022 Build Tools with the workload "Desktop development with C++", for Rust's MSVC target and for Native AOT.
 - Rust, with `rustup` and the `x86_64-pc-windows-msvc` toolchain, or `aarch64-pc-windows-msvc` on an ARM machine.
-- The .NET 10 SDK; `dotnet --version` shows 10.0.
+- The .NET 11 SDK; `dotnet --version` shows 11.0.
 - Git with long paths: `git config --global core.longpaths true`.
 - About 40 GB of free disk space for `target\`.
 
@@ -111,9 +111,9 @@ Run them in this order; each one builds on the one before.
    cd examples\mapsui\dotnet-browser
    dotnet publish -c Release
    $env:CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-   node ..\..\..\scripts\run_in_chrome.mjs steps\run.json wwwroot bin\Release\net10.0\publish\wwwroot
+   node ..\..\..\scripts\run_in_chrome.mjs steps\run.json wwwroot bin\Release\net11.0\publish\wwwroot
    $env:MOBILE = "1"; $env:SCALE = "3"
-   node ..\..\..\scripts\run_in_chrome.mjs steps\touch.json wwwroot bin\Release\net10.0\publish\wwwroot
+   node ..\..\..\scripts\run_in_chrome.mjs steps\touch.json wwwroot bin\Release\net11.0\publish\wwwroot
    Remove-Item Env:MOBILE, Env:SCALE
    cd ..\..\..
    ```
