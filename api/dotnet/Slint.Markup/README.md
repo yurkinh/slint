@@ -34,4 +34,4 @@ class Counter : Component
 - Hot reload of the C# code renders the window again.
 
 The package works with trimming and Native AOT.
-See the [README of Slint for .NET](https://github.com/yurkinh/slint/blob/dotnet_dev/api/dotnet/README.md#ui-written-in-c-preview) for more.
+See the [README of Slint for .NET](https://github.com/yurkinh/slint/blob/dotnet/main/api/dotnet/README.md#ui-written-in-c-preview) for more.

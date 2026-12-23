@@ -9,7 +9,7 @@ Slint for .NET is a preview: its APIs may still change.
 
 ## What's New
 
-See [What's New](https://github.com/yurkinh/slint/blob/dotnet_bindings/api/dotnet/WHATS_NEW.md) for the changes in each preview.
+See [What's New](https://github.com/yurkinh/slint/blob/dotnet/main/api/dotnet/WHATS_NEW.md) for the changes in each preview.
 
 ## Documentation
 
@@ -310,8 +310,8 @@ app.Run();
 
 The notifier runs with the window's OpenGL context current, so restore the state that it changes, such as bound buffers.
 `GraphicsApi` is valid during the call only, while the function addresses stay valid with the context.
-The examples [`opengl_underlay`](https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/opengl_underlay/dotnet)
-and [`opengl_texture`](https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/opengl_texture/dotnet) show both ways:
+The examples [`opengl_underlay`](https://github.com/yurkinh/slint/tree/dotnet/main/examples/opengl_underlay/dotnet)
+and [`opengl_texture`](https://github.com/yurkinh/slint/tree/dotnet/main/examples/opengl_texture/dotnet) show both ways:
 
 | A shader below the scene | A cube rendered into a texture |
 | --- | --- |
@@ -851,7 +851,7 @@ and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app w
    ```
 
 2. Add an `Info.plist` that names Slint's scene delegate, which iOS 27 requires,
-   like the one of [the todo example](https://github.com/yurkinh/slint/blob/dotnet_bindings/examples/todo/dotnet-ios/Info.plist):
+   like the one of [the todo example](https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Info.plist):
 
    ```xml
    <key>UIApplicationSceneManifest</key>
@@ -905,7 +905,7 @@ and `dotnet new slint-ios -o MyApp --app-id com.example.myapp` creates the app w
   using var observer = UIKit.UIApplication.Notifications.ObserveDidEnterBackground((_, _) => File.WriteAllBytes(file, SaveState(app)));
   ```
 
-  Read the file back after `Create`, as [the todo example](https://github.com/yurkinh/slint/blob/dotnet_bindings/examples/todo/dotnet-ios/Program.cs) does.
+  Read the file back after `Create`, as [the todo example](https://github.com/yurkinh/slint/blob/dotnet/main/examples/todo/dotnet-ios/Program.cs) does.
 - Native AOT works on devices: set `<PublishAot>true</PublishAot>` in the project file, not with `-p:`,
   which would also apply it to the Slint libraries, and run `dotnet publish -c Release -r ios-arm64`.
   Builds for the simulator keep using Mono.
@@ -975,8 +975,8 @@ Limits:
 - To use the software renderer instead of WebGL, set `SLINT_BACKEND` before .NET starts:
   `await dotnet.withEnvironmentVariable("SLINT_BACKEND", "emscripten-software").run();`
 
-The [todo](https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/todo/dotnet-browser)
-and [gallery](https://github.com/yurkinh/slint/tree/dotnet_bindings/examples/gallery/dotnet-browser) examples run in the browser.
+The [todo](https://github.com/yurkinh/slint/tree/dotnet/main/examples/todo/dotnet-browser)
+and [gallery](https://github.com/yurkinh/slint/tree/dotnet/main/examples/gallery/dotnet-browser) examples run in the browser.
 
 ## Embedded Linux
 
@@ -1016,7 +1016,7 @@ app.Run();
 ## Building From Source
 
 To build the native library, the compiler, and the packages yourself, such as for a platform or a change that isn't published,
-follow [Building the Packages Locally](https://github.com/yurkinh/slint/blob/dotnet_bindings/docs/development/dotnet-bindings.md#building-the-packages-locally).
+follow [Building the Packages Locally](https://github.com/yurkinh/slint/blob/dotnet/main/docs/development/dotnet-bindings.md#building-the-packages-locally).
 
 ## Slint Language Manual
 

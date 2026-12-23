@@ -3,7 +3,7 @@
 
 A checklist for an agent, or a person, who tests the .NET bindings on a Windows machine,
 after the work on macOS, Android, and iOS that [the plan](dotnet-bindings.md) describes.
-Work on the branch `dotnet_dev` of the fork `yurkinh/slint`, and record the results in the plan.
+Work on the branch `dotnet/main` of the fork `yurkinh/slint`, and record the results in the plan.
 
 The commands are for PowerShell.
 Set an environment variable for one command with `$env:NAME = "value"`, and remove it with `Remove-Item Env:NAME`.
@@ -19,7 +19,7 @@ Set an environment variable for one command with `$env:NAME = "value"`, and remo
 ```powershell
 git clone https://github.com/yurkinh/slint.git
 cd slint
-git switch dotnet_dev
+git switch dotnet/main
 ```
 
 ## Build
@@ -163,4 +163,4 @@ $bitmap.Save("$env:TEMP\screen.png")
 
 Add a dated line to each item of [the plan](dotnet-bindings.md) that a check covers, such as items 26, 27, and 28,
 with what passed, the numbers, and what failed with its error.
-Fix a failure on `dotnet_dev`, unless it fails the CI of the upstream pull request, which takes fixes on `dotnet_bindings`.
+Fix a failure on `dotnet/main`, unless it fails the CI of the upstream pull request, which takes fixes on `dotnet/core`.

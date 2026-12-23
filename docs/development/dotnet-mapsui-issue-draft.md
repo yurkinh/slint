@@ -19,7 +19,7 @@ We'd like to know whether you'd want it in Mapsui's repository, next to the cont
 - Mouse, wheel, trackpad, touch, pinch, and rotation go through the shared code and `Navigator.Manipulate`, as in the other controls; taps raise `Info`, and widgets and links work.
 - It runs on macOS, Windows, Linux, Android, iOS, and in the browser on WebAssembly, where SkiaSharp's library links into the same app as Slint's.
 - A sample browser like `Mapsui.Samples.Eto` runs `Mapsui.Samples.Common` unchanged: 147 of its 153 samples show without an error, and the other 6 depend on servers that are gone or need a local server.
-- Code: https://github.com/yurkinh/slint/tree/dotnet_dev/examples/mapsui
+- Code: https://github.com/yurkinh/slint/tree/dotnet/main/examples/mapsui
 
 **What it would take in Mapsui's repository**
 
