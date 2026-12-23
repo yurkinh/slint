@@ -1188,8 +1188,11 @@ Next:
       and an Android app without MAUI starts with it on CoreCLR, unlike on Mono.
     - The packages of Mapsui and Microcharts have no Android build and work in one Android app, with one SkiaSharp.
     - On Linux, SkiaSharp's library without dependencies draws text with the system's fonts, checked on Debian 13.
-  - Risks: on embedded Linux, the labels need a font on the system.
-    Native AOT on iOS links both Skias into one executable, which is untested.
+    - The gallery runs on macOS, in the Pixel 9 emulator, in the iPhone simulator, and with Native AOT on an iPhone 13,
+      where the app has both SkiaSharp's framework and Slint's, 32 MB in all.
+      On the iPhone, all eight charts, their replay, and rotation were checked by hand on 2026-12-23.
+      .NET for iOS 27.2 refuses Xcode 27.3; with `-p:ValidateXcodeVersion=false`, both iOS builds work.
+  - Risk: on embedded Linux, the labels need a font on the system.
 - **23.** DrawnUI for Slint, in the branch [`slint`](https://github.com/yurkinh/DrawnUi.Maui/tree/slint) of the fork yurkinh/DrawnUi.Maui, MIT licensed:
   `DrawnUi.Slint`, a host for DrawnUI next to its MAUI, Blazor, OpenTK, and WPF hosts, for a pull request to DrawnUI.
   DrawnUI is a UI framework drawn with SkiaSharp; a host gives its `Canvas` a surface, input, a UI thread, and frames.
